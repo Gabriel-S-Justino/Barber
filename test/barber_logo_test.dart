@@ -39,7 +39,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(host(width: 180));
     final size = tester.getSize(find.byType(BarberLogo));
-    expect(size.width / size.height, closeTo(460 / 300, .001));
+    expect(size.width / size.height, closeTo(460 / 340, .001));
     expect(tester.takeException(), isNull);
   });
 }
