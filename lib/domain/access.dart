@@ -102,4 +102,11 @@ class AuthorizedSchedule {
     }
     _schedule.cancel(booking);
   }
+
+  void transfer(Booking booking, Barber destination) {
+    if (!user.isAdmin) {
+      throw StateError('Somente o admin pode transferir agendamentos.');
+    }
+    _schedule.transfer(booking, destination);
+  }
 }

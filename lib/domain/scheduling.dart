@@ -19,14 +19,15 @@ class Booking {
   Booking({
     required this.id,
     required this.customer,
-    required this.barber,
+    required Barber barber,
     required this.service,
     required this.start,
     required this.source,
-  });
+  }) : _barber = barber;
   final String id;
   final String customer;
-  final Barber barber;
+  Barber _barber;
+  Barber get barber => _barber;
   final Service service;
   final DateTime start;
   final String source;
@@ -51,6 +52,7 @@ class Schedule {
   ];
   final List<Booking> _bookings = [];
   final Map<String, Booking> _requests = {};
+  final Map<String, (String, String, String, DateTime)> _requestInputs = {};
   List<Booking> get bookings => List.unmodifiable(_bookings);
 
   bool available(Barber barber, Service service, DateTime start) {
@@ -93,10 +95,8 @@ class Schedule {
   }) {
     final previous = _requests[requestId];
     if (previous != null) {
-      if (previous.customer != customer.trim() ||
-          previous.barber.id != barber.id ||
-          previous.service.id != service.id ||
-          previous.start != start) {
+      if (_requestInputs[requestId] !=
+          (customer.trim(), barber.id, service.id, start)) {
         throw StateError('Identificador reutilizado com dados diferentes.');
       }
       return previous;
@@ -120,10 +120,30 @@ class Schedule {
     );
     _bookings.add(booking);
     _requests[requestId] = booking;
+    _requestInputs[requestId] = (customer.trim(), barber.id, service.id, start);
     return booking;
   }
 
   void cancel(Booking booking) {
     booking._status = BookingStatus.cancelled;
+  }
+
+  void transfer(Booking booking, Barber destination) {
+    if (!_bookings.contains(booking)) {
+      throw StateError('Agendamento não encontrado.');
+    }
+    if (booking.status != BookingStatus.confirmed ||
+        !booking.start.isAfter(clock())) {
+      throw StateError(
+          'Somente agendamentos confirmados e futuros podem ser transferidos.');
+    }
+    if (!barbers.contains(destination) || destination.id == booking.barber.id) {
+      throw ArgumentError('Escolha outro funcionário válido.');
+    }
+    // Validate before mutating: a conflict must leave the original slot intact.
+    if (!available(destination, booking.service, booking.start)) {
+      throw StateError('O funcionário está indisponível para este horário.');
+    }
+    booking._barber = destination;
   }
 }

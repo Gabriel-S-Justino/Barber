@@ -42,9 +42,12 @@ export PATH=/workspace/tools/flutter/bin:$PATH
 | --- | --- | --- |
 | Consultar agenda | Todos os profissionais | Apenas a própria |
 | Criar e cancelar reservas | Qualquer profissional | Apenas o próprio |
+| Transferir reservas entre funcionários | Sim, se o destino estiver disponível | Não |
 | Consultar equipe e filtrar profissional | Sim | Não |
 | Resumo financeiro de reservas | Sim | Não |
 | Consultar catálogo e preços | Sim | Sim |
+
+Para transferir: entre como admin, abra o menu **Ações do agendamento** (três pontos), selecione **Transferir agendamento**, escolha um funcionário disponível e confirme. A transferência mantém cliente, identificador, data, horário, serviço e preço. Só é permitida para reservas confirmadas e futuras, considera a duração completa e revalida a disponibilidade ao confirmar. Em conflito, mantém o funcionário original. Não envia mensagens de WhatsApp nesta demonstração. Na API futura, executar a transferência em transação com a mesma restrição de não sobreposição e registrar autor/antes/depois em auditoria.
 
 `AppUser` representa a identidade e o vínculo com o profissional. `AuthorizedSchedule` aplica a política nas leituras e nas operações, inclusive contra chamadas diretas fora da tela. Não existe cadastro ou alteração de papéis pelo funcionário. Equipe e catálogo continuam sendo somente de consulta para ambos os perfis nesta versão; seus cadastros administrativos ainda não foram implementados.
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'domain/scheduling.dart';
 import 'domain/access.dart';
 import 'features/auth/login_screen.dart';
+import 'features/scheduling/transfer_booking_dialog.dart';
 
 void main() => runApp(const BarberApp());
 
@@ -528,10 +529,34 @@ class _DashboardState extends State<Dashboard> {
                 ),
                 isThreeLine: true,
                 trailing: b.status == BookingStatus.confirmed
-                    ? IconButton(
-                        tooltip: 'Cancelar agendamento',
-                        icon: const Icon(Icons.close, size: 20),
-                        onPressed: () async {
+                    ? PopupMenuButton<String>(
+                        tooltip: 'Ações do agendamento',
+                        icon: const Icon(Icons.more_vert, size: 20),
+                        itemBuilder: (_) => [
+                          if (widget.user.isAdmin)
+                            const PopupMenuItem(
+                                value: 'transfer',
+                                child: Text('Transferir agendamento')),
+                          const PopupMenuItem(
+                              value: 'cancel',
+                              child: Text('Cancelar agendamento')),
+                        ],
+                        onSelected: (action) async {
+                          if (action == 'transfer') {
+                            final transferred = await showDialog<bool>(
+                                context: context,
+                                builder: (_) => TransferBookingDialog(
+                                    schedule: schedule, booking: b));
+                            if (!mounted) return;
+                            if (transferred == true) {
+                              setState(() => barberId = null);
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                  content: Text(
+                                      'Agendamento transferido para ${b.barber.name}.')));
+                            }
+                            return;
+                          }
                           final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (c) => AlertDialog(
@@ -551,7 +576,7 @@ class _DashboardState extends State<Dashboard> {
                               ],
                             ),
                           );
-                          if (confirmed == true) {
+                          if (confirmed == true && mounted) {
                             setState(() => schedule.cancel(b));
                           }
                         },
