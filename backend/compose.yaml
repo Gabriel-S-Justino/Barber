@@ -1,0 +1,70 @@
+# Local stack. Production uses managed PostgreSQL/Redis, TLS and least-privilege roles.
+x-api: &api
+  build: .
+  env_file: .env
+  environment:
+    POSTGRES_USER: ${APP_DB_USER:?Set APP_DB_USER}
+    POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  depends_on:
+    db: {condition: service_healthy}
+    cache: {condition: service_healthy}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      APP_DB_USER: ${APP_DB_USER:?Set APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+    volumes:
+      - barber_db:/var/lib/postgresql/data
+      - ./docker-init.sh:/docker-entrypoint-initdb.d/10-runtime-role.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  cache:
+    image: redis:7-alpine
+    command: [redis-server, --save, '', --appendonly, 'no', --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  migrate:
+    <<: *api
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    command: [sh, -c, 'python manage.py migrate --noinput && python manage.py grant_runtime --role "$$APP_DB_USER"']
+  api:
+    <<: *api
+    ports: ['127.0.0.1:9000:9000']
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:9000/health/")']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  worker:
+    <<: *api
+    profiles: [whatsapp]
+    command: [python, worker.py]
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+volumes:
+  barber_db:

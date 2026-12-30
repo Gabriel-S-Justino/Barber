@@ -4,3 +4,15 @@ build/
 .env
 *.iml
 .idea/
+
+# Python backend
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/staticfiles/
+backend/.env.*
+!backend/.env.example
