@@ -22,7 +22,7 @@ flutter pub get
 flutter run -d chrome
 flutter analyze
 flutter test
-flutter build web
+flutter build web --no-web-resources-cdn
 ```
 
 Validação com Flutter 3.50.4 / Dart 3.14.4: testes de regras de agenda, entrada/saída, validação de credenciais demonstrativas, visibilidade de senha e layout móvel/desktop. O SDK indica descontinuação do import `package:flutter/material.dart`; a migração para `material_ui` permanece pendente. Android/iOS têm os projetos gerados, mas não foram compilados nem testados em dispositivo.

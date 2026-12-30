@@ -26,7 +26,7 @@ class BarberApp extends StatelessWidget {
           useMaterial3: true,
           scaffoldBackgroundColor: const Color(0xFFF5F6F2),
           colorScheme: ColorScheme.fromSeed(seedColor: green),
-          fontFamily: 'sans-serif',
+          fontFamily: 'Roboto',
           appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF5F6F2)),
           inputDecorationTheme: InputDecorationTheme(
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

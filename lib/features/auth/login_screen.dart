@@ -269,7 +269,7 @@ class _BrandPanel extends StatelessWidget {
             ? const Padding(
                 padding: EdgeInsets.symmetric(vertical: 28, horizontal: 24),
                 child: Column(children: [
-                  BarberLogo(size: 152),
+                  BarberLogo(size: 260),
                   SizedBox(height: 16),
                   Text('GESTÃO COM PERSONALIDADE.',
                       style: TextStyle(
@@ -295,7 +295,7 @@ class _BrandPanel extends StatelessWidget {
                                         fontSize: 10,
                                         letterSpacing: 2.5)),
                                 const SizedBox(height: 24),
-                                const Center(child: BarberLogo(size: 280)),
+                                const Center(child: BarberLogo(size: 340)),
                                 const SizedBox(height: 36),
                                 const Text(
                                     'Mais tempo para\nfazer o seu melhor.',

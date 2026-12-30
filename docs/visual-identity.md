@@ -1,6 +1,8 @@
 # Identidade visual — login BARBER
 
-Marca provisória **BARBER**, com tesoura e faixa tipográfica integradas, inspirada na referência fornecida. O asset transparente está em `assets/branding/barber-logo.png`. A geração usa uma composição própria e não reproduz o arquivo de referência. Nome sujeito à definição da barbearia; não representa verificação de disponibilidade de marca.
+Marca provisória **BARBER**, com tesoura vetorial entre os dois blocos do nome, implementada em `lib/ui/barber_logo.dart`. O emblema ilustrado anterior permanece apenas como arquivo histórico, fora dos assets empacotados. Nome sujeito à definição da barbearia; não representa verificação de disponibilidade de marca.
+
+O logo abre e fecha a tesoura duas vezes na entrada, ao passar o mouse, tocar ou ativar por Enter/Espaço. Cada execução dura 1,4 segundo e termina em repouso, sem timer nem loop contínuo. `MediaQuery.disableAnimations` interrompe e desativa o movimento; `FocusableActionDetector` oferece foco visível e teclado. O `CustomPainter` repinta apenas a marca, isolada por `RepaintBoundary`, sem reconstruir o formulário a cada frame.
 
 ## Paleta fria
 
@@ -13,11 +15,11 @@ Marca provisória **BARBER**, com tesoura e faixa tipográfica integradas, inspi
 | paleBlue | `#DCEAF5` | Logotipo e detalhes no painel escuro | 12,75:1 sobre marinho |
 | line | `#DCE5EE` | Divisórias decorativas e bordas | Não usar como texto |
 
-Contrastes calculados por luminância relativa sRGB para cores sólidas. O logotipo rasterizado possui suavização e não é coberto pelo cálculo dos tokens. Campos também têm rótulos persistentes e preenchimento; o foco usa borda azul de 2 px. Os campos ficam agrupados em um cartão branco, com o acesso demonstrativo em uma área separada.
+Contrastes calculados por luminância relativa sRGB para cores sólidas. A marca vetorial usa azul claro sobre marinho. Campos também têm rótulos persistentes e preenchimento; o foco usa borda azul de 2 px. Os campos ficam agrupados em um cartão branco, com o acesso demonstrativo em uma área separada.
 
 ## Tipografia e layout
 
-Uma família sans-serif do sistema, sem dependência de fonte externa. Pesos 400/600/700 e entrelinha de 1,2 nos títulos e 1,6–1,7 nos textos.
+Uma família sans-serif Roboto empacotada localmente, sem dependência de download de fonte. Pesos 400/500/700; 600 usa o peso mais próximo disponível. Licença em `assets/fonts/LICENSE.txt`. Entrelinha de 1,2 nos títulos e 1,6–1,7 nos textos.
 
 | Uso | Tamanho |
 | --- | --- |
