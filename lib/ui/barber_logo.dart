@@ -15,7 +15,9 @@ class BarberLogo extends StatelessWidget {
             child: AspectRatio(
               aspectRatio: 460 / 340,
               child: Image.asset(
-                'assets/branding/barbershop-emblem.png',
+                Theme.of(context).brightness == Brightness.dark
+                    ? 'assets/branding/logo-dark.png'
+                    : 'assets/branding/logo-light.png',
                 fit: BoxFit.contain,
                 alignment: Alignment.center,
                 filterQuality: FilterQuality.high,

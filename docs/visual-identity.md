@@ -1,8 +1,8 @@
-# Identidade visual — preto, branco e dourado
+# Identidade visual — temas claro e escuro com dourado
 
 ## Tema global
 
-`buildBrandTheme`, em `lib/ui/brand_theme.dart`, é aplicado no `MaterialApp`. Login, agenda, equipe, serviços, menus, campos, navegação, calendário, diálogos de reserva, confirmação, cancelamento e transferência usam o mesmo tema escuro. O login não possui mais um tema local azul. As cores fixas verdes e azuis das telas foram substituídas pelos tokens abaixo.
+`buildBrandTheme(brightness: ...)`, em `lib/ui/brand_theme.dart`, fornece os temas claro e escuro ao `MaterialApp`. As telas resolvem os tokens pela extensão `context.brandColors`. Login, agenda, equipe, serviços, menus, campos, navegação, calendário, diálogos de reserva, confirmação, cancelamento e transferência acompanham o tema selecionado. O login não possui mais um tema local azul. As cores fixas verdes e azuis das telas foram substituídas pelos tokens abaixo.
 
 | Token | Hex | Uso |
 | --- | --- | --- |
@@ -21,9 +21,19 @@ Contraste calculado pela luminância sRGB: texto principal sobre cartão **17,01
 
 Os painéis usam `Material` com borda e recorte para preservar seleção e feedback de toque das listas. O tema também define popup menus, chips, calendário, mensagens transitórias, seleção de texto e navegação inferior.
 
-## Logotipo
+## Alternância e preferência
 
-O login mantém a composição escolhida pelo usuário: tesoura, navalha, poste, pente e moldura ornamental, em preto sobre branco. O arquivo `assets/branding/barbershop-emblem.png` foi materializado por edição assistida a partir da imagem visível na conversa, preservando a composição; não representa equivalência byte a byte com o arquivo original. O Flutter exibe somente a imagem, completa, centralizada e estática, sem acrescentar moldura ou inscrições. O fundo branco da imagem é preservado para manter o contraste no tema escuro.
+O botão de sol/lua fica na barra do login e no cabeçalho do painel. Os nomes acessíveis são “Ativar tema claro” e “Ativar tema escuro”. A troca é global e não altera a conta, os campos preenchidos, a tela atual ou a agenda em memória. O `ThemeControl` transmite apenas a ação e o modo aos controles; o estado de agendamento permanece na mesma árvore de widgets.
+
+A preferência booleana `barber.dark_theme` é armazenada por `shared_preferences` no dispositivo. O aplicativo a lê antes de renderizar, mantendo escuro como padrão quando ainda não há escolha. Gravações são serializadas para preservar a última escolha em alternâncias rápidas. Se o armazenamento local estiver indisponível, a troca continua válida durante a sessão. Credenciais e agendamentos não são persistidos por esse mecanismo.
+
+No modo claro, os fundos ficam brancos/marfim, os textos pretos e o dourado das ações é mais escuro para preservar contraste. Tokens principais do claro: fundo `#F7F5F0`, cartões `#FFFFFF`, campos `#F1EEE7`, textos `#181714`, apoio `#5E5A51`, dourado `#805B10`, seleção `#F1E6CD`. A tabela acima documenta os tokens do escuro.
+
+## Logotipos
+
+O usuário escolheu duas composições com tesoura, navalha, poste, pente e moldura ornamental. `assets/branding/logo-dark.png` contém a versão com fundo preto, desenho branco e detalhes dourados; `assets/branding/logo-light.png` contém a versão com fundo branco, desenho preto e tesoura dourada. Os assets foram materializados a partir das referências por edição assistida, preservando a composição; não representam garantia de equivalência byte a byte com os originais. As versões anteriores ficam fora dos assets empacotados.
+
+`BarberLogo` seleciona o arquivo pela luminosidade do tema, sem filtros de cor, animações ou novas molduras. `BoxFit.contain` preserva a imagem inteira, com descrição semântica única.
 
 ## Tipografia e layout
 

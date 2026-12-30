@@ -4,7 +4,7 @@ Painel responsivo para **uma barbearia**, usado pela gestão e pelos profissiona
 
 ## O que esta versão faz
 
-- Tema global preto, branco e dourado aplicado ao login, agenda, navegação, serviços, equipe, calendário e diálogos. Tokens e contrastes em `docs/visual-identity.md`.
+- Temas claro e escuro com dourado, botão de sol/lua no login e no painel, logos específicas e preferência salva no dispositivo. A troca alcança agenda, navegação, serviços, equipe, calendário e diálogos sem reiniciar a sessão. Tokens e contrastes em `docs/visual-identity.md`.
 
 - Tela inicial de login responsiva, validação, mostrar/ocultar senha e saída do painel. Acesso **somente demonstrativo** com `demo@barbearia.app` / `demo1234`; não representa autenticação nem controle de acesso. Credenciais não são transmitidas ou persistidas. Sair reinicia o estado demonstrativo da agenda.
 - Agenda por data e profissional, cancelamento com confirmação e indicadores dos agendamentos filtrados.

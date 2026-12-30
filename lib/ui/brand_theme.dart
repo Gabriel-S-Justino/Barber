@@ -1,172 +1,208 @@
 import 'package:flutter/material.dart';
 
-abstract final class BrandColors {
-  static const background = Color(0xFF0D0D0D);
-  static const sidebar = Color(0xFF080808);
-  static const surface = Color(0xFF181818);
-  static const surfaceRaised = Color(0xFF242424);
-  static const gold = Color(0xFFD7B566);
-  static const goldSurface = Color(0xFF302717);
-  static const text = Color(0xFFFAFAFA);
-  static const textMuted = Color(0xFFBEBBB4);
-  static const line = Color(0xFF3B3830);
-  static const outline = Color(0xFF817765);
-  static const disabled = Color(0xFFA0A0A0);
+class BrandColors {
+  const BrandColors({
+    this.background = const Color(0xFF0D0D0D),
+    this.sidebar = const Color(0xFF080808),
+    this.surface = const Color(0xFF181818),
+    this.surfaceRaised = const Color(0xFF242424),
+    this.gold = const Color(0xFFD7B566),
+    this.goldSurface = const Color(0xFF302717),
+    this.text = const Color(0xFFFAFAFA),
+    this.textMuted = const Color(0xFFBEBBB4),
+    this.line = const Color(0xFF3B3830),
+    this.outline = const Color(0xFF817765),
+    this.disabled = const Color(0xFFA0A0A0),
+    this.onGold = const Color(0xFF0D0D0D),
+  });
+
+  final Color background;
+  final Color sidebar;
+  final Color surface;
+  final Color surfaceRaised;
+  final Color gold;
+  final Color goldSurface;
+  final Color text;
+  final Color textMuted;
+  final Color line;
+  final Color outline;
+  final Color disabled;
+  final Color onGold;
+
+  static const dark = BrandColors();
+  static const light = BrandColors(
+    background: Color(0xFFF7F5F0),
+    sidebar: Color(0xFFFFFFFF),
+    surface: Color(0xFFFFFFFF),
+    surfaceRaised: Color(0xFFF1EEE7),
+    gold: Color(0xFF805B10),
+    goldSurface: Color(0xFFF1E6CD),
+    text: Color(0xFF181714),
+    textMuted: Color(0xFF5E5A51),
+    line: Color(0xFFDCD5C8),
+    outline: Color(0xFF8A806E),
+    disabled: Color(0xFF746F65),
+    onGold: Color(0xFFFFFFFF),
+  );
 }
 
-ThemeData buildBrandTheme() {
-  const scheme = ColorScheme.dark(
-    primary: BrandColors.gold,
-    onPrimary: BrandColors.background,
-    primaryContainer: BrandColors.goldSurface,
-    onPrimaryContainer: BrandColors.gold,
-    secondary: BrandColors.gold,
-    onSecondary: BrandColors.background,
-    secondaryContainer: BrandColors.goldSurface,
-    onSecondaryContainer: BrandColors.text,
-    tertiary: BrandColors.text,
-    onTertiary: BrandColors.background,
-    tertiaryContainer: BrandColors.surfaceRaised,
-    onTertiaryContainer: BrandColors.text,
-    error: Color(0xFFF5D891),
-    onError: BrandColors.background,
-    errorContainer: Color(0xFF3A2D15),
-    onErrorContainer: Color(0xFFF5D891),
-    surface: BrandColors.surface,
-    onSurface: BrandColors.text,
-    onSurfaceVariant: BrandColors.textMuted,
-    surfaceContainerLowest: BrandColors.background,
-    surfaceContainerLow: BrandColors.surface,
-    surfaceContainer: BrandColors.surfaceRaised,
-    surfaceContainerHigh: Color(0xFF2A2A2A),
-    surfaceContainerHighest: Color(0xFF333333),
-    outline: BrandColors.outline,
-    outlineVariant: BrandColors.line,
-    inverseSurface: BrandColors.text,
-    onInverseSurface: BrandColors.background,
-    inversePrimary: Color(0xFF705719),
+extension BrandPalette on BuildContext {
+  BrandColors get brandColors => Theme.of(this).brightness == Brightness.dark
+      ? BrandColors.dark
+      : BrandColors.light;
+}
+
+ThemeData buildBrandTheme({Brightness brightness = Brightness.dark}) {
+  final colors =
+      brightness == Brightness.dark ? BrandColors.dark : BrandColors.light;
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: colors.gold,
+    onPrimary: colors.onGold,
+    primaryContainer: colors.goldSurface,
+    onPrimaryContainer: colors.gold,
+    secondary: colors.gold,
+    onSecondary: colors.onGold,
+    secondaryContainer: colors.goldSurface,
+    onSecondaryContainer: colors.text,
+    tertiary: colors.text,
+    onTertiary: colors.background,
+    tertiaryContainer: colors.surfaceRaised,
+    onTertiaryContainer: colors.text,
+    error:
+        brightness == Brightness.dark ? Color(0xFFF5D891) : Color(0xFF7A5500),
+    onError: colors.onGold,
+    errorContainer: colors.goldSurface,
+    onErrorContainer: colors.gold,
+    surface: colors.surface,
+    onSurface: colors.text,
+    onSurfaceVariant: colors.textMuted,
+    surfaceContainerLowest: colors.background,
+    surfaceContainerLow: colors.surface,
+    surfaceContainer: colors.surfaceRaised,
+    surfaceContainerHigh: colors.surfaceRaised,
+    surfaceContainerHighest: colors.surfaceRaised,
+    outline: colors.outline,
+    outlineVariant: colors.line,
+    inverseSurface: colors.text,
+    onInverseSurface: colors.background,
+    inversePrimary: colors.gold,
     surfaceTint: Colors.transparent,
     shadow: Colors.black,
     scrim: Colors.black,
   );
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
   Color navigationColor(Set<WidgetState> states) =>
-      states.contains(WidgetState.selected)
-          ? BrandColors.gold
-          : BrandColors.textMuted;
+      states.contains(WidgetState.selected) ? colors.gold : colors.textMuted;
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: brightness,
     colorScheme: scheme,
     fontFamily: 'Roboto',
-    scaffoldBackgroundColor: BrandColors.background,
-    canvasColor: BrandColors.surface,
-    disabledColor: BrandColors.disabled,
-    appBarTheme: const AppBarTheme(
-        backgroundColor: BrandColors.background,
-        foregroundColor: BrandColors.text,
+    scaffoldBackgroundColor: colors.background,
+    canvasColor: colors.surface,
+    disabledColor: colors.disabled,
+    appBarTheme: AppBarTheme(
+        backgroundColor: colors.background,
+        foregroundColor: colors.text,
         surfaceTintColor: Colors.transparent),
-    dividerTheme: const DividerThemeData(color: BrandColors.line, thickness: 1),
-    iconTheme: const IconThemeData(color: BrandColors.gold),
+    dividerTheme: DividerThemeData(color: colors.line, thickness: 1),
+    iconTheme: IconThemeData(color: colors.gold),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: BrandColors.surfaceRaised,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      labelStyle: const TextStyle(color: BrandColors.textMuted),
-      prefixIconColor: BrandColors.gold,
-      suffixIconColor: BrandColors.textMuted,
+      fillColor: colors.surfaceRaised,
+      contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+      labelStyle: TextStyle(color: colors.textMuted),
+      prefixIconColor: colors.gold,
+      suffixIconColor: colors.textMuted,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: BrandColors.outline)),
+          borderSide: BorderSide(color: colors.outline)),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: BrandColors.gold, width: 2)),
+          borderSide: BorderSide(color: colors.gold, width: 2)),
       errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFF5D891))),
+          borderSide: BorderSide(color: scheme.error)),
       focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFF5D891), width: 2)),
+          borderSide: BorderSide(color: scheme.error, width: 2)),
     ),
     filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-      backgroundColor: BrandColors.gold,
-      foregroundColor: BrandColors.background,
-      disabledBackgroundColor: BrandColors.surfaceRaised,
-      disabledForegroundColor: BrandColors.disabled,
-      minimumSize: const Size(48, 52),
+      backgroundColor: colors.gold,
+      foregroundColor: colors.onGold,
+      disabledBackgroundColor: colors.surfaceRaised,
+      disabledForegroundColor: colors.disabled,
+      minimumSize: Size(48, 52),
       shape: shape,
-      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      textStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
     )),
     textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-            foregroundColor: BrandColors.gold,
-            minimumSize: const Size(48, 48))),
+            foregroundColor: colors.gold, minimumSize: Size(48, 48))),
     outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-            foregroundColor: BrandColors.text,
-            side: const BorderSide(color: BrandColors.outline),
-            minimumSize: const Size(48, 48),
+            foregroundColor: colors.text,
+            side: BorderSide(color: colors.outline),
+            minimumSize: Size(48, 48),
             shape: shape)),
-    dialogTheme: const DialogThemeData(
-        backgroundColor: BrandColors.surface,
+    dialogTheme: DialogThemeData(
+        backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
-            color: BrandColors.text,
+            color: colors.text,
             fontSize: 20,
             fontWeight: FontWeight.w600,
             fontFamily: 'Roboto'),
         contentTextStyle: TextStyle(
-            color: BrandColors.textMuted,
+            color: colors.textMuted,
             fontSize: 14,
             height: 1.5,
             fontFamily: 'Roboto')),
-    popupMenuTheme: const PopupMenuThemeData(
-        color: BrandColors.surfaceRaised,
+    popupMenuTheme: PopupMenuThemeData(
+        color: colors.surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        textStyle: TextStyle(color: BrandColors.text, fontSize: 14)),
-    listTileTheme: const ListTileThemeData(
-        iconColor: BrandColors.gold,
-        textColor: BrandColors.text,
+        textStyle: TextStyle(color: colors.text, fontSize: 14)),
+    listTileTheme: ListTileThemeData(
+        iconColor: colors.gold,
+        textColor: colors.text,
         subtitleTextStyle:
-            TextStyle(color: BrandColors.textMuted, fontSize: 14, height: 1.4),
-        selectedColor: BrandColors.gold,
-        selectedTileColor: BrandColors.goldSurface),
+            TextStyle(color: colors.textMuted, fontSize: 14, height: 1.4),
+        selectedColor: colors.gold,
+        selectedTileColor: colors.goldSurface),
     chipTheme: ChipThemeData(
-        backgroundColor: BrandColors.surfaceRaised,
-        selectedColor: BrandColors.goldSurface,
-        disabledColor: BrandColors.surface,
-        labelStyle: const TextStyle(color: BrandColors.text),
-        secondaryLabelStyle: const TextStyle(color: BrandColors.gold),
-        checkmarkColor: BrandColors.gold,
-        side: const BorderSide(color: BrandColors.outline)),
+        backgroundColor: colors.surfaceRaised,
+        selectedColor: colors.goldSurface,
+        disabledColor: colors.surface,
+        labelStyle: TextStyle(color: colors.text),
+        secondaryLabelStyle: TextStyle(color: colors.gold),
+        checkmarkColor: colors.gold,
+        side: BorderSide(color: colors.outline)),
     navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: BrandColors.surface,
+        backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: BrandColors.goldSurface,
+        indicatorColor: colors.goldSurface,
         labelTextStyle: WidgetStateProperty.resolveWith((states) =>
             TextStyle(color: navigationColor(states), fontSize: 12)),
         iconTheme: WidgetStateProperty.resolveWith(
             (states) => IconThemeData(color: navigationColor(states)))),
-    datePickerTheme: const DatePickerThemeData(
-        backgroundColor: BrandColors.surface,
+    datePickerTheme: DatePickerThemeData(
+        backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
-        headerBackgroundColor: BrandColors.goldSurface,
-        headerForegroundColor: BrandColors.gold),
-    snackBarTheme: const SnackBarThemeData(
-        backgroundColor: BrandColors.gold,
-        contentTextStyle:
-            TextStyle(color: BrandColors.background, fontFamily: 'Roboto'),
-        actionTextColor: BrandColors.background),
+        headerBackgroundColor: colors.goldSurface,
+        headerForegroundColor: colors.gold),
+    snackBarTheme: SnackBarThemeData(
+        backgroundColor: colors.gold,
+        contentTextStyle: TextStyle(color: colors.onGold, fontFamily: 'Roboto'),
+        actionTextColor: colors.onGold),
     textSelectionTheme: TextSelectionThemeData(
-        cursorColor: BrandColors.gold,
-        selectionColor: BrandColors.gold.withValues(alpha: .3),
-        selectionHandleColor: BrandColors.gold),
-    progressIndicatorTheme:
-        const ProgressIndicatorThemeData(color: BrandColors.gold),
-    bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: BrandColors.surface,
-        surfaceTintColor: Colors.transparent),
+        cursorColor: colors.gold,
+        selectionColor: colors.gold.withValues(alpha: .3),
+        selectionHandleColor: colors.gold),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: colors.gold),
+    bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface, surfaceTintColor: Colors.transparent),
   );
 }

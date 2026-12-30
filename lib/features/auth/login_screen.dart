@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/access.dart';
 import '../../ui/barber_logo.dart';
 import '../../ui/brand_theme.dart';
+import '../../ui/theme_toggle.dart';
 
 /// Public demo credentials only; this screen is not authentication.
 class LoginScreen extends StatefulWidget {
@@ -47,7 +48,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-          body: SafeArea(
+      appBar: AppBar(
+          automaticallyImplyLeading: false,
+          actions: [ThemeToggleButton(), SizedBox(width: 16)]),
+      body: SafeArea(
         child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
                   child: ConstrainedBox(
@@ -55,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         BoxConstraints(minHeight: constraints.maxHeight),
                     child: Center(
                         child: Padding(
-                            padding: const EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 32),
                             child: form(context))),
                   ),
@@ -63,18 +67,18 @@ class _LoginScreenState extends State<LoginScreen> {
       ));
 
   Widget form(BuildContext context) => ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 460),
+      constraints: BoxConstraints(maxWidth: 460),
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-                padding: const EdgeInsets.all(28),
+                padding: EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: BrandColors.surface,
+                  color: context.brandColors.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: BrandColors.line),
-                  boxShadow: const [
+                  border: Border.all(color: context.brandColors.line),
+                  boxShadow: [
                     BoxShadow(
                         color: Color(0x26000000),
                         blurRadius: 32,
@@ -87,39 +91,39 @@ class _LoginScreenState extends State<LoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Align(
+                          Align(
                               alignment: Alignment.centerLeft,
                               child: BarberLogo(size: 400)),
-                          const SizedBox(height: 28),
-                          const Text('ÁREA DA EQUIPE',
+                          SizedBox(height: 28),
+                          Text('ÁREA DA EQUIPE',
                               style: TextStyle(
-                                  color: BrandColors.gold,
+                                  color: context.brandColors.gold,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 2.4)),
-                          const SizedBox(height: 12),
-                          const Text('Bem-vindo de volta',
+                          SizedBox(height: 12),
+                          Text('Bem-vindo de volta',
                               style: TextStyle(
                                   fontSize: 29,
                                   fontWeight: FontWeight.w700,
-                                  color: BrandColors.text,
+                                  color: context.brandColors.text,
                                   letterSpacing: -0.8,
                                   height: 1.2)),
-                          const SizedBox(height: 10),
-                          const Text('Sua próxima jornada começa aqui.',
+                          SizedBox(height: 10),
+                          Text('Sua próxima jornada começa aqui.',
                               style: TextStyle(
-                                  color: BrandColors.textMuted,
+                                  color: context.brandColors.textMuted,
                                   fontSize: 14,
                                   height: 1.6)),
-                          const SizedBox(height: 28),
+                          SizedBox(height: 28),
                           TextFormField(
-                              key: const Key('login-email'),
+                              key: Key('login-email'),
                               controller: email,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
                               autocorrect: false,
                               enableSuggestions: false,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                   labelText: 'E-mail',
                                   prefixIcon:
                                       Icon(Icons.mail_outline, size: 20)),
@@ -132,9 +136,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 }
                                 return null;
                               }),
-                          const SizedBox(height: 20),
+                          SizedBox(height: 20),
                           TextFormField(
-                              key: const Key('login-password'),
+                              key: Key('login-password'),
                               controller: password,
                               obscureText: obscure,
                               autocorrect: false,
@@ -144,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               decoration: InputDecoration(
                                   labelText: 'Senha',
                                   prefixIcon:
-                                      const Icon(Icons.lock_outline, size: 20),
+                                      Icon(Icons.lock_outline, size: 20),
                                   suffixIcon: IconButton(
                                       tooltip: obscure
                                           ? 'Mostrar senha'
@@ -161,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ? 'Informe sua senha.'
                                       : null),
                           if (error != null) ...[
-                            const SizedBox(height: 16),
+                            SizedBox(height: 16),
                             Semantics(
                                 liveRegion: true,
                                 child: Text(error!,
@@ -170,67 +174,68 @@ class _LoginScreenState extends State<LoginScreen> {
                                             .colorScheme
                                             .error))),
                           ],
-                          const SizedBox(height: 26),
+                          SizedBox(height: 26),
                           FilledButton(
                               onPressed: submit,
-                              child: const Padding(
+                              child: Padding(
                                   padding: EdgeInsets.symmetric(vertical: 8),
                                   child: Text('Entrar na demonstração',
                                       textAlign: TextAlign.center))),
-                          const SizedBox(height: 20),
-                          const Text(
+                          SizedBox(height: 20),
+                          Text(
                               'Exclusivo para a gestão e os profissionais da barbearia.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                  color: BrandColors.textMuted,
+                                  color: context.brandColors.textMuted,
                                   fontSize: 12,
                                   height: 1.6)),
                         ]))),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: BoxDecoration(
-                    color: BrandColors.surfaceRaised,
+                    color: context.brandColors.surfaceRaised,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: BrandColors.line)),
+                    border: Border.all(color: context.brandColors.line)),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(children: [
+                      Row(children: [
                         Icon(Icons.science_outlined,
-                            size: 18, color: BrandColors.gold),
+                            size: 18, color: context.brandColors.gold),
                         SizedBox(width: 8),
                         Expanded(
                             child: Text('Explore a demonstração',
                                 style: TextStyle(
-                                    color: BrandColors.text,
+                                    color: context.brandColors.text,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13)))
                       ]),
-                      const SizedBox(height: 8),
-                      const Text(
+                      SizedBox(height: 8),
+                      Text(
                           'Admin: admin@barbearia.app\nFuncionário: rafael@barbearia.app\nSenha para teste: demo1234',
                           style: TextStyle(
-                              color: BrandColors.textMuted,
+                              color: context.brandColors.textMuted,
                               fontSize: 12,
                               height: 1.7)),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       TextButton.icon(
                           onPressed: () => fillDemo(LoginScreen.demoEmail),
-                          icon: const Icon(Icons.admin_panel_settings_outlined,
+                          icon: Icon(Icons.admin_panel_settings_outlined,
                               size: 18),
-                          label: const Text('Preencher dados de teste')),
+                          label: Text('Preencher dados de teste')),
                       TextButton.icon(
                           onPressed: () => fillDemo('rafael@barbearia.app'),
-                          icon: const Icon(Icons.person_outline, size: 18),
-                          label: const Text('Testar como funcionário')),
+                          icon: Icon(Icons.person_outline, size: 18),
+                          label: Text('Testar como funcionário')),
                     ])),
-            const SizedBox(height: 20),
-            const Text(
+            SizedBox(height: 20),
+            Text(
                 'Esta tela é demonstrativa e ainda não autentica usuários. Use apenas os dados de teste.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: BrandColors.textMuted, fontSize: 12, height: 1.6)),
+                    color: context.brandColors.textMuted,
+                    fontSize: 12,
+                    height: 1.6)),
           ]));
 }

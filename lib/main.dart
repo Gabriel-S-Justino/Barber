@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'ui/theme_toggle.dart';
 
 import 'domain/scheduling.dart';
 import 'domain/access.dart';
@@ -6,7 +8,14 @@ import 'features/auth/login_screen.dart';
 import 'ui/brand_theme.dart';
 import 'features/scheduling/transfer_booking_dialog.dart';
 
-void main() => runApp(const BarberApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences? preferences;
+  try {
+    preferences = await SharedPreferences.getInstance();
+  } catch (_) {/* Session-only fallback when local storage is unavailable. */}
+  runApp(BarberApp(preferences: preferences));
+}
 
 String hour(DateTime d) =>
     '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
@@ -14,13 +23,50 @@ String date(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
 const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
-class BarberApp extends StatelessWidget {
-  const BarberApp({super.key});
+class BarberApp extends StatefulWidget {
+  const BarberApp({super.key, this.preferences});
+  final SharedPreferences? preferences;
+  static const themePreferenceKey = 'barber.dark_theme';
+  @override
+  State<BarberApp> createState() => _BarberAppState();
+}
+
+class _BarberAppState extends State<BarberApp> {
+  late ThemeMode mode;
+  late final dark = buildBrandTheme();
+  late final light = buildBrandTheme(brightness: Brightness.light);
+  Future<void> pendingSave = Future<void>.value();
+  @override
+  void initState() {
+    super.initState();
+    mode = (widget.preferences?.getBool(BarberApp.themePreferenceKey) ?? true)
+        ? ThemeMode.dark
+        : ThemeMode.light;
+  }
+
+  void toggleTheme() {
+    final nextDark = mode != ThemeMode.dark;
+    setState(() => mode = nextDark ? ThemeMode.dark : ThemeMode.light);
+    final preferences = widget.preferences;
+    if (preferences != null) {
+      pendingSave = pendingSave.then((_) async {
+        await preferences.setBool(BarberApp.themePreferenceKey, nextDark);
+      }).catchError((Object _) {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Barbearia • Agenda',
         debugShowCheckedModeBanner: false,
-        theme: buildBrandTheme(),
+        theme: light,
+        darkTheme: dark,
+        themeMode: mode,
+        themeAnimationDuration: Duration.zero,
+        builder: (context, child) => ThemeControl(
+            isDark: mode == ThemeMode.dark,
+            onToggle: toggleTheme,
+            child: child ?? SizedBox.shrink()),
         home: const DemoSession(),
       );
 }
@@ -78,38 +124,38 @@ class _DashboardState extends State<Dashboard> {
           if (wide)
             Container(
               width: 230,
-              color: BrandColors.sidebar,
-              padding: const EdgeInsets.all(24),
+              color: context.brandColors.sidebar,
+              padding: EdgeInsets.all(24),
               child: Material(
-                  color: BrandColors.sidebar,
+                  color: context.brandColors.sidebar,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 20),
-                      const Icon(
+                      SizedBox(height: 20),
+                      Icon(
                         Icons.content_cut,
-                        color: BrandColors.gold,
+                        color: context.brandColors.gold,
                         size: 34,
                       ),
-                      const SizedBox(height: 14),
-                      const Text(
+                      SizedBox(height: 14),
+                      Text(
                         'BARBEARIA',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: context.brandColors.text,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 2,
                         ),
                       ),
-                      const Text(
+                      Text(
                         'GESTÃO & ESTILO',
                         style: TextStyle(
-                          color: BrandColors.textMuted,
+                          color: context.brandColors.textMuted,
                           fontSize: 10,
                           letterSpacing: 3,
                         ),
                       ),
-                      const SizedBox(height: 54),
+                      SizedBox(height: 54),
                       for (final item in [
                         (Icons.calendar_today_outlined, 'Agenda'),
                         (Icons.people_outline, 'Profissionais'),
@@ -118,53 +164,56 @@ class _DashboardState extends State<Dashboard> {
                           .indexed
                           .where((item) => widget.user.isAdmin || item.$1 != 1))
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
+                          padding: EdgeInsets.only(bottom: 10),
                           child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
+                            contentPadding: EdgeInsets.symmetric(
                               horizontal: 12,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
                             tileColor: section == item.$1
-                                ? BrandColors.goldSurface
+                                ? context.brandColors.goldSurface
                                 : null,
                             leading: Icon(
                               item.$2.$1,
                               color: section == item.$1
-                                  ? Colors.white
-                                  : BrandColors.textMuted,
+                                  ? context.brandColors.text
+                                  : context.brandColors.textMuted,
                               size: 20,
                             ),
                             title: Text(
                               item.$2.$2,
                               style: TextStyle(
                                 color: section == item.$1
-                                    ? Colors.white
-                                    : BrandColors.textMuted,
+                                    ? context.brandColors.text
+                                    : context.brandColors.textMuted,
                                 fontSize: 14,
                               ),
                             ),
                             onTap: () => setState(() => section = item.$1),
                           ),
                         ),
-                      const Spacer(),
-                      const Divider(color: BrandColors.line),
-                      const ListTile(
+                      Spacer(),
+                      Divider(color: context.brandColors.line),
+                      ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
-                          backgroundColor: BrandColors.gold,
+                          backgroundColor: context.brandColors.gold,
                           child: Text('B',
-                              style: TextStyle(color: BrandColors.background)),
+                              style: TextStyle(
+                                  color: context.brandColors.background)),
                         ),
                         title: Text(
                           'Minha barbearia',
-                          style: TextStyle(color: Colors.white, fontSize: 13),
+                          style: TextStyle(
+                              color: context.brandColors.text, fontSize: 13),
                         ),
                         subtitle: Text(
                           'Painel de demonstração',
                           style: TextStyle(
-                              color: BrandColors.textMuted, fontSize: 10),
+                              color: context.brandColors.textMuted,
+                              fontSize: 10),
                         ),
                       ),
                     ],
@@ -181,46 +230,58 @@ class _DashboardState extends State<Dashboard> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
-                          Icons.storefront_outlined,
-                          color: BrandColors.textMuted,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        const Expanded(
+                        if (wide)
+                          Icon(
+                            Icons.storefront_outlined,
+                            color: context.brandColors.textMuted,
+                            size: 20,
+                          ),
+                        if (wide) SizedBox(width: 10),
+                        Expanded(
                           child: Text(
                             'Minha barbearia',
-                            style: TextStyle(color: BrandColors.textMuted),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                TextStyle(color: context.brandColors.textMuted),
                           ),
                         ),
                         Container(
-                          constraints: const BoxConstraints(maxWidth: 200),
-                          padding: const EdgeInsets.symmetric(
+                          constraints: BoxConstraints(
+                              maxWidth: wide
+                                  ? 200
+                                  : (MediaQuery.sizeOf(context).width < 360
+                                      ? 110
+                                      : 140)),
+                          padding: EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 7,
                           ),
                           decoration: BoxDecoration(
-                            color: BrandColors.goldSurface,
+                            color: context.brandColors.goldSurface,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
                             '${widget.user.roleLabel} • demonstração',
-                            style: const TextStyle(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
                               fontSize: 11,
-                              color: BrandColors.gold,
+                              color: context.brandColors.gold,
                             ),
                           ),
                         ),
+                        ThemeToggleButton(),
                         IconButton(
                           tooltip: 'Sair da demonstração',
                           onPressed: widget.onSignOut,
-                          icon: const Icon(Icons.logout,
-                              color: BrandColors.textMuted),
+                          icon: Icon(Icons.logout,
+                              color: context.brandColors.textMuted),
                         ),
                       ],
                     ),
                   ),
-                  const Divider(height: 1),
+                  Divider(height: 1),
                   Expanded(
                     child: SingleChildScrollView(
                       padding: EdgeInsets.all(wide ? 36 : 20),
@@ -242,22 +303,22 @@ class _DashboardState extends State<Dashboard> {
                                       'Quem faz acontecer.',
                                       'Cuidado em cada detalhe.',
                                     ][section],
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 30,
                                       fontWeight: FontWeight.w700,
-                                      color: BrandColors.text,
+                                      color: context.brandColors.text,
                                       letterSpacing: -1,
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
+                                  SizedBox(height: 8),
                                   Text(
                                     [
                                       'Acompanhe os horários e cuide do que você faz de melhor.',
                                       'Consulte a equipe e a disponibilidade de cada profissional.',
                                       'Serviços, duração e valores da sua barbearia.',
                                     ][section],
-                                    style: const TextStyle(
-                                      color: BrandColors.textMuted,
+                                    style: TextStyle(
+                                      color: context.brandColors.textMuted,
                                       height: 1.5,
                                     ),
                                   ),
@@ -265,36 +326,36 @@ class _DashboardState extends State<Dashboard> {
                               ),
                               FilledButton.icon(
                                 onPressed: newBooking,
-                                icon: const Icon(Icons.add, size: 18),
-                                label: const Text('Novo agendamento'),
+                                icon: Icon(Icons.add, size: 18),
+                                label: Text('Novo agendamento'),
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: BrandColors.gold,
-                                  padding: const EdgeInsets.all(20),
+                                  backgroundColor: context.brandColors.gold,
+                                  padding: EdgeInsets.all(20),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 30),
+                          SizedBox(height: 30),
                           if (section == 0)
                             ...agenda()
                           else if (section == 1)
                             ...professionals()
                           else
                             ...services(),
-                          const SizedBox(height: 28),
+                          SizedBox(height: 28),
                           Container(
-                            padding: const EdgeInsets.all(22),
+                            padding: EdgeInsets.all(22),
                             decoration: BoxDecoration(
-                              color: BrandColors.surfaceRaised,
+                              color: context.brandColors.surfaceRaised,
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.chat_outlined,
-                                    color: BrandColors.gold),
-                                const SizedBox(width: 16),
-                                const Expanded(
+                                Icon(Icons.chat_outlined,
+                                    color: context.brandColors.gold),
+                                SizedBox(width: 16),
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -303,14 +364,14 @@ class _DashboardState extends State<Dashboard> {
                                         'Do WhatsApp direto para a agenda',
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
-                                          color: BrandColors.text,
+                                          color: context.brandColors.text,
                                         ),
                                       ),
                                       SizedBox(height: 6),
                                       Text(
                                         'Experimente o fluxo: serviço, data, horário, profissional e confirmação. A conexão com o WhatsApp Business ainda não está ativa.',
                                         style: TextStyle(
-                                          color: BrandColors.textMuted,
+                                          color: context.brandColors.textMuted,
                                           height: 1.5,
                                         ),
                                       ),
@@ -338,16 +399,16 @@ class _DashboardState extends State<Dashboard> {
               onDestinationSelected: (i) => setState(
                   () => section = widget.user.isAdmin ? i : (i == 1 ? 2 : 0)),
               destinations: [
-                const NavigationDestination(
+                NavigationDestination(
                   icon: Icon(Icons.calendar_today_outlined),
                   label: 'Agenda',
                 ),
                 if (widget.user.isAdmin)
-                  const NavigationDestination(
+                  NavigationDestination(
                     icon: Icon(Icons.people_outline),
                     label: 'Equipe',
                   ),
-                const NavigationDestination(
+                NavigationDestination(
                   icon: Icon(Icons.content_cut),
                   label: 'Serviços',
                 ),
@@ -395,7 +456,7 @@ class _DashboardState extends State<Dashboard> {
           ],
         ),
       ),
-      const SizedBox(height: 30),
+      SizedBox(height: 30),
       Wrap(
         spacing: 14,
         runSpacing: 14,
@@ -411,7 +472,7 @@ class _DashboardState extends State<Dashboard> {
               );
               if (selected != null) setState(() => day = selected);
             },
-            icon: const Icon(Icons.calendar_today_outlined, size: 17),
+            icon: Icon(Icons.calendar_today_outlined, size: 17),
             label: Text(
               '${weekdays[day.weekday - 1]}, ${date(day)}/${day.year}',
             ),
@@ -422,9 +483,9 @@ class _DashboardState extends State<Dashboard> {
                 child: DropdownButton<String?>(
                   isExpanded: true,
                   value: barberId,
-                  underline: const SizedBox.shrink(),
+                  underline: SizedBox.shrink(),
                   items: [
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: null,
                       child: Text('Todos os profissionais'),
                     ),
@@ -436,19 +497,19 @@ class _DashboardState extends State<Dashboard> {
                 )),
           if (!widget.user.isAdmin)
             Text('Minha agenda • ${widget.user.name}',
-                style: const TextStyle(color: BrandColors.gold)),
+                style: TextStyle(color: context.brandColors.gold)),
           TextButton(
             onPressed: () =>
                 setState(() => day = DateUtils.dateOnly(DateTime.now())),
-            child: const Text('Hoje'),
+            child: Text('Hoje'),
           ),
         ],
       ),
-      const SizedBox(height: 16),
+      SizedBox(height: 16),
       panel(
         Column(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(22),
               child: Row(
                 children: [
@@ -458,67 +519,67 @@ class _DashboardState extends State<Dashboard> {
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 17,
-                      color: BrandColors.text,
+                      color: context.brandColors.text,
                     ),
                   )),
                 ],
               ),
             ),
-            const Divider(height: 1),
+            Divider(height: 1),
             if (bookings.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   vertical: 54,
                   horizontal: 24,
                 ),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.event_available_outlined,
                       size: 44,
-                      color: BrandColors.textMuted,
+                      color: context.brandColors.textMuted,
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
+                    SizedBox(height: 16),
+                    Text(
                       'Uma agenda pronta para começar',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: BrandColors.text,
+                        color: context.brandColors.text,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
+                    SizedBox(height: 8),
+                    Text(
                       'Nenhum agendamento para esta data e profissional.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: BrandColors.textMuted),
+                      style: TextStyle(color: context.brandColors.textMuted),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     TextButton.icon(
                       onPressed: newBooking,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Simular um agendamento'),
+                      icon: Icon(Icons.add),
+                      label: Text('Simular um agendamento'),
                     ),
                   ],
                 ),
               ),
             ...bookings.map(
               (b) => ListTile(
-                contentPadding: const EdgeInsets.symmetric(
+                contentPadding: EdgeInsets.symmetric(
                   horizontal: 22,
                   vertical: 12,
                 ),
                 leading: Text(
                   hour(b.start),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: BrandColors.gold,
+                    color: context.brandColors.gold,
                   ),
                 ),
                 title: Text(
                   b.customer,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
                   '${b.service.name} • ${b.barber.name}\n${b.service.minutes} min • ${b.source} • ${b.status == BookingStatus.confirmed ? 'Confirmado' : 'Cancelado'}',
@@ -527,13 +588,13 @@ class _DashboardState extends State<Dashboard> {
                 trailing: b.status == BookingStatus.confirmed
                     ? PopupMenuButton<String>(
                         tooltip: 'Ações do agendamento',
-                        icon: const Icon(Icons.more_vert, size: 20),
+                        icon: Icon(Icons.more_vert, size: 20),
                         itemBuilder: (_) => [
                           if (widget.user.isAdmin)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                                 value: 'transfer',
                                 child: Text('Transferir agendamento')),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                               value: 'cancel',
                               child: Text('Cancelar agendamento')),
                         ],
@@ -556,18 +617,18 @@ class _DashboardState extends State<Dashboard> {
                           final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (c) => AlertDialog(
-                              title: const Text('Cancelar agendamento?'),
+                              title: Text('Cancelar agendamento?'),
                               content: Text(
                                 '${b.customer} • ${date(b.start)} às ${hour(b.start)}',
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(c, false),
-                                  child: const Text('Voltar'),
+                                  child: Text('Voltar'),
                                 ),
                                 FilledButton(
                                   onPressed: () => Navigator.pop(c, true),
-                                  child: const Text('Cancelar agendamento'),
+                                  child: Text('Cancelar agendamento'),
                                 ),
                               ],
                             ),
@@ -591,7 +652,7 @@ class _DashboardState extends State<Dashboard> {
         width: width >= 750 ? (width - 28) / 3 : width,
         child: panel(
           Padding(
-            padding: const EdgeInsets.all(22),
+            padding: EdgeInsets.all(22),
             child: Row(
               children: [
                 Expanded(
@@ -600,24 +661,24 @@ class _DashboardState extends State<Dashboard> {
                     children: [
                       Text(
                         label,
-                        style: const TextStyle(
-                            color: BrandColors.textMuted, fontSize: 13),
+                        style: TextStyle(
+                            color: context.brandColors.textMuted, fontSize: 13),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       Text(
                         value,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w700,
-                          color: BrandColors.text,
+                          color: context.brandColors.text,
                         ),
                       ),
                     ],
                   ),
                 ),
                 CircleAvatar(
-                  backgroundColor: BrandColors.goldSurface,
-                  child: Icon(icon, color: BrandColors.gold, size: 21),
+                  backgroundColor: context.brandColors.goldSurface,
+                  child: Icon(icon, color: context.brandColors.gold, size: 21),
                 ),
               ],
             ),
@@ -628,12 +689,12 @@ class _DashboardState extends State<Dashboard> {
   List<Widget> professionals() => schedule.professionals
       .map(
         (b) => Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: EdgeInsets.only(bottom: 14),
           child: panel(
             ListTile(
-              contentPadding: const EdgeInsets.all(20),
+              contentPadding: EdgeInsets.all(20),
               leading: CircleAvatar(
-                backgroundColor: BrandColors.goldSurface,
+                backgroundColor: context.brandColors.goldSurface,
                 child: Text(b.name[0]),
               ),
               title: Text(b.name),
@@ -644,7 +705,7 @@ class _DashboardState extends State<Dashboard> {
                   barberId = b.id;
                   section = 0;
                 }),
-                child: const Text('Ver agenda'),
+                child: Text('Ver agenda'),
               ),
             ),
           ),
@@ -654,16 +715,16 @@ class _DashboardState extends State<Dashboard> {
   List<Widget> services() => Schedule.services
       .map(
         (s) => Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: EdgeInsets.only(bottom: 14),
           child: panel(
             ListTile(
-              contentPadding: const EdgeInsets.all(20),
-              leading: const Icon(Icons.content_cut, color: BrandColors.gold),
+              contentPadding: EdgeInsets.all(20),
+              leading: Icon(Icons.content_cut, color: context.brandColors.gold),
               title: Text(s.name),
               subtitle: Text('${s.minutes} minutos'),
               trailing: Text(
                 'R\$ ${s.price},00',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
                 ),
@@ -675,14 +736,15 @@ class _DashboardState extends State<Dashboard> {
       .toList();
 }
 
-Widget panel(Widget child) => Material(
-      color: BrandColors.surface,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: BrandColors.line)),
-      clipBehavior: Clip.antiAlias,
-      child: child,
-    );
+Widget panel(Widget child) => Builder(
+    builder: (context) => Material(
+          color: context.brandColors.surface,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: context.brandColors.line)),
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        ));
 
 class BookingDialog extends StatefulWidget {
   const BookingDialog({super.key, required this.schedule});
@@ -716,18 +778,18 @@ class _BookingDialogState extends State<BookingDialog> {
             .toList();
     return Dialog(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: BoxConstraints(maxWidth: 520),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.all(28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.chat_outlined, color: BrandColors.gold),
-                  const SizedBox(width: 10),
-                  const Expanded(
+                  Icon(Icons.chat_outlined, color: context.brandColors.gold),
+                  SizedBox(width: 10),
+                  Expanded(
                     child: Text(
                       'Agendar pelo WhatsApp',
                       style: TextStyle(
@@ -738,47 +800,48 @@ class _BookingDialogState extends State<BookingDialog> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context, result),
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 8),
+              Text(
                 'Simulação local • nenhuma mensagem será enviada',
-                style: TextStyle(color: BrandColors.textMuted, fontSize: 12),
+                style: TextStyle(
+                    color: context.brandColors.textMuted, fontSize: 12),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               if (result != null) ...[
-                const Icon(Icons.check_circle_outline,
-                    size: 48, color: BrandColors.gold),
-                const SizedBox(height: 16),
-                const Text(
+                Icon(Icons.check_circle_outline,
+                    size: 48, color: context.brandColors.gold),
+                SizedBox(height: 16),
+                Text(
                   'Agendamento confirmado!',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Text(
                   '${result!.customer}, seu horário foi reservado.\n\n${result!.service.name}\n${date(result!.start)}/${result!.start.year} às ${hour(result!.start)}\nProfissional: ${result!.barber.name}\nValor: R\$ ${result!.service.price},00',
-                  style: const TextStyle(height: 1.7),
+                  style: TextStyle(height: 1.7),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, result),
-                  child: const Text('Voltar à agenda'),
+                  child: Text('Voltar à agenda'),
                 ),
               ] else ...[
                 TextField(
                   controller: customer,
                   maxLength: 80,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Nome do cliente',
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 DropdownButtonFormField<Service>(
                   initialValue: service,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: '1. Serviço'),
+                  decoration: InputDecoration(labelText: '1. Serviço'),
                   items: Schedule.services
                       .map(
                         (s) => DropdownMenuItem(
@@ -795,7 +858,7 @@ class _BookingDialogState extends State<BookingDialog> {
                     barber = null;
                   }),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: () async {
                     final now = DateUtils.dateOnly(DateTime.now());
@@ -803,7 +866,7 @@ class _BookingDialogState extends State<BookingDialog> {
                       context: context,
                       initialDate: day.isBefore(now) ? now : day,
                       firstDate: now,
-                      lastDate: now.add(const Duration(days: 90)),
+                      lastDate: now.add(Duration(days: 90)),
                     );
                     if (selected != null) {
                       setState(() {
@@ -813,19 +876,19 @@ class _BookingDialogState extends State<BookingDialog> {
                       });
                     }
                   },
-                  icon: const Icon(Icons.calendar_today_outlined),
+                  icon: Icon(Icons.calendar_today_outlined),
                   label: Text('2. Data: ${date(day)}/${day.year}'),
                 ),
-                const SizedBox(height: 16),
-                const Text(
+                SizedBox(height: 16),
+                Text(
                   '3. Horários disponíveis',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 if (slots.isEmpty)
-                  const Text(
+                  Text(
                     'Não há horários nesta data. Escolha outro dia.',
-                    style: TextStyle(color: BrandColors.textMuted),
+                    style: TextStyle(color: context.brandColors.textMuted),
                   ),
                 Wrap(
                   spacing: 8,
@@ -844,12 +907,12 @@ class _BookingDialogState extends State<BookingDialog> {
                       .toList(),
                 ),
                 if (start != null) ...[
-                  const SizedBox(height: 20),
-                  const Text(
+                  SizedBox(height: 20),
+                  Text(
                     '4. Profissional disponível',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     children: available
@@ -865,7 +928,7 @@ class _BookingDialogState extends State<BookingDialog> {
                 ],
                 if (error != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 16),
+                    padding: EdgeInsets.only(top: 16),
                     child: Text(
                       error!,
                       style: TextStyle(
@@ -873,7 +936,7 @@ class _BookingDialogState extends State<BookingDialog> {
                       ),
                     ),
                   ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
@@ -902,8 +965,8 @@ class _BookingDialogState extends State<BookingDialog> {
                               });
                             }
                           },
-                    icon: const Icon(Icons.check),
-                    label: const Text('Confirmar agendamento'),
+                    icon: Icon(Icons.check),
+                    label: Text('Confirmar agendamento'),
                   ),
                 ),
               ],
