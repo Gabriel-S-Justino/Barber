@@ -15,8 +15,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/branding/logo-dark.png
-    - assets/branding/logo-light.png
+    - assets/branding/logo-dark-transparent.png
+    - assets/branding/logo-light-transparent.png
   fonts:
     - family: Roboto
       fonts:

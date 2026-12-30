@@ -17,13 +17,13 @@ void main() {
       (tester) async {
     await tester.pumpWidget(const BarberApp());
     await tester.pumpAndSettle();
-    expect(logoAsset(tester), 'assets/branding/logo-dark.png');
+    expect(logoAsset(tester), 'assets/branding/logo-dark-transparent.png');
     await tester.enterText(
         find.byKey(const Key('login-email')), 'teste@example.com');
     await tester.enterText(find.byKey(const Key('login-password')), 'rascunho');
     await tester.tap(find.byTooltip('Ativar tema claro'));
     await tester.pumpAndSettle();
-    expect(logoAsset(tester), 'assets/branding/logo-light.png');
+    expect(logoAsset(tester), 'assets/branding/logo-light-transparent.png');
     final field =
         tester.widget<TextFormField>(find.byKey(const Key('login-email')));
     expect(field.controller!.text, 'teste@example.com');
@@ -37,7 +37,7 @@ void main() {
         Brightness.light);
     await tester.tap(find.byTooltip('Ativar tema escuro'));
     await tester.pumpAndSettle();
-    expect(logoAsset(tester), 'assets/branding/logo-dark.png');
+    expect(logoAsset(tester), 'assets/branding/logo-dark-transparent.png');
     expect(tester.takeException(), isNull);
   });
 
@@ -48,14 +48,14 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(BarberApp(preferences: preferences));
     await tester.pumpAndSettle();
-    expect(logoAsset(tester), 'assets/branding/logo-light.png');
+    expect(logoAsset(tester), 'assets/branding/logo-light-transparent.png');
     await tester.tap(find.byTooltip('Ativar tema escuro'));
     await tester.pumpAndSettle();
     expect(preferences.getBool(BarberApp.themePreferenceKey), true);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(BarberApp(preferences: preferences));
     await tester.pumpAndSettle();
-    expect(logoAsset(tester), 'assets/branding/logo-dark.png');
+    expect(logoAsset(tester), 'assets/branding/logo-dark-transparent.png');
   });
 
   testWidgets(

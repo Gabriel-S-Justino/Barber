@@ -31,9 +31,9 @@ No modo claro, os fundos ficam brancos/marfim, os textos pretos e o dourado das 
 
 ## Logotipos
 
-O usuário escolheu duas composições com tesoura, navalha, poste, pente e moldura ornamental. `assets/branding/logo-dark.png` contém a versão com fundo preto, desenho branco e detalhes dourados; `assets/branding/logo-light.png` contém a versão com fundo branco, desenho preto e tesoura dourada. Os assets foram materializados a partir das referências por edição assistida, preservando a composição; não representam garantia de equivalência byte a byte com os originais. As versões anteriores ficam fora dos assets empacotados.
+O usuário escolheu duas composições com tesoura, navalha, poste, pente e moldura ornamental. `assets/branding/logo-dark-transparent.png` contém a versão com fundo transparente, desenho branco e detalhes dourados; `assets/branding/logo-light-transparent.png` contém a versão com fundo transparente, desenho preto e tesoura dourada. Os assets foram materializados a partir das referências por edição assistida, preservando a composição; não representam garantia de equivalência byte a byte com os originais. As versões anteriores ficam fora dos assets empacotados.
 
-`BarberLogo` seleciona o arquivo pela luminosidade do tema, sem filtros de cor, animações ou novas molduras. `BoxFit.contain` preserva a imagem inteira, com descrição semântica única.
+Os PNGs possuem canal alfa de 0 a 255, incluindo fundos totalmente transparentes; não há retângulo preto ou branco atrás das marcas. `BarberLogo` seleciona o arquivo pela luminosidade do tema, sem filtros de cor, animações ou novas molduras. `BoxFit.contain` preserva a imagem inteira, com descrição semântica única.
 
 ## Tipografia e layout
 
