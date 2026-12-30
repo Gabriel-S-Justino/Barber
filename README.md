@@ -1,0 +1,72 @@
+# Barbearia — primeira versão Flutter
+
+Painel responsivo para **uma barbearia**, usado pela gestão e pelos profissionais. O cliente não precisa instalar aplicativo: o fluxo final será iniciado no WhatsApp.
+
+## O que esta versão faz
+
+- Agenda por data e profissional, cancelamento com confirmação e indicadores dos agendamentos filtrados.
+- Catálogo demonstrativo de três profissionais e três serviços.
+- Simulação do fluxo de WhatsApp: nome → serviço → data → horário → profissional disponível → confirmação.
+- Disponibilidade em intervalos de 15 minutos, levando em conta a duração completa do serviço; segunda a sábado, 09h–19h.
+- Bloqueio local de sobreposição e confirmação idempotente dentro da sessão.
+
+**Limites:** dados em memória, perdidos ao recarregar; não há login, persistência, sincronização entre dispositivos ou conexão com WhatsApp. Equipe, preços e expediente são exemplos fixos. A agenda mostrada é interna ao app, sem integração com Google Calendar. Não usar com dados reais antes de implementar o backend e o controle de acesso.
+
+## Executar
+
+Com Flutter estável instalado:
+
+```bash
+flutter pub get
+flutter run -d chrome
+flutter analyze
+flutter test
+flutter build web
+```
+
+Validado neste workspace com Flutter 3.50.4 / Dart 3.14.4: sete testes passaram e a compilação web foi concluída. A análise estática identificou dois avisos informativos de descontinuação do import `package:flutter/material.dart` (app e teste). A migração indicada pelo SDK é para `material_ui`; permanece pendente e não foi ocultada. Android/iOS têm os projetos gerados, mas não foram compilados nem testados em dispositivo.
+
+Neste workspace, o SDK está em `/workspace/tools/flutter` e o cache de pacotes deve ficar em um diretório gravável:
+
+```bash
+export PUB_CACHE=/workspace/tools/pub-cache
+export PATH=/workspace/tools/flutter/bin:$PATH
+```
+
+## Arquitetura atual
+
+`lib/domain/scheduling.dart`: entidades e regras de disponibilidade independentes dos widgets; relógio injetável para testes. `lib/main.dart`: painel e diálogo demonstrativo. O estado é local e não constitui controle de concorrência distribuído. O frontend não deve ser a autoridade sobre preço, duração, permissões ou reserva em produção.
+
+## Fluxo de produção proposto
+
+1. Cliente envia mensagem ao número comercial conectado à API oficial WhatsApp Business Platform.
+2. Backend recebe webhook autenticado e deduplica pelo identificador da mensagem.
+3. Uma máquina de estados mantém a conversa do cliente: serviço → data → hora → profissional → resumo → confirmação. Usar listas/botões ou WhatsApp Flows conforme suporte e configuração da conta.
+4. Backend consulta disponibilidade no fuso da barbearia. Todas as escolhas recebidas são validadas novamente no servidor.
+5. Ao confirmar, uma transação grava a reserva, a chave de idempotência e um evento de saída; uma restrição de banco impede intervalos sobrepostos por profissional.
+6. Após commit, um worker envia a confirmação. Falha no envio não desfaz a reserva; reenvio controlado evita duplicidade de mensagem. Em conflito, oferecer novos horários sem confirmar a reserva.
+7. Flutter consulta a mesma API e recebe atualizações da agenda.
+
+Proposta: Flutter → API de agendamentos → PostgreSQL; WhatsApp → webhook → máquina de estados → mesma API. Usar outbox para confirmação e lembretes. Tokens e segredos da Meta ficam exclusivamente no servidor. Provisionamento de conta Meta, número, templates aprovados e credenciais ainda é necessário; custos e regras de mensagens dependem da conta/provedor.
+
+## Banco e concorrência
+
+Modelar profissionais, serviços, habilitações profissional/serviço, clientes, expedientes, pausas, bloqueios, agendamentos, sessões de conversa, mensagens recebidas e outbox. Snapshot de preço e duração no agendamento preserva histórico quando o catálogo muda. Instantes em `timestamptz`, fuso IANA da barbearia configurável. Uma exclusão GiST em PostgreSQL sobre `(professional_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&)` para reservas ativas evita sobreposições inclusive entre duas requisições simultâneas. Requer `btree_gist`; criar migração e teste de concorrência antes de conectar clientes reais. Incluir FKs, `ends_at > starts_at`, unicidade de idempotência e índices de profissional/data. Nunca usar apenas “consultar e depois inserir”.
+
+## Segurança e QA antes de produção
+
+- Autenticação, papéis gestor/profissional e autorização por agendamento no servidor; profissional vê somente agenda autorizada.
+- Verificar assinatura do webhook com biblioteca estabelecida, proteger challenge de verificação, limitar requisições e tamanho do payload.
+- Consultas parametrizadas, validação de IDs e transições da conversa, HTTPS, segredos no ambiente servidor e logs sem telefone/conteúdo sensível.
+- Política de privacidade, retenção e exclusão de dados conforme LGPD; backups testados.
+- Testes de duas confirmações simultâneas, webhook repetido e fora de ordem, falha de envio após commit, autorização, pausas, feriados e fuso horário.
+
+## Cinco próximos ganhos prioritários
+
+1. Adicionar repositório persistente e migrações com restrição de sobreposição (crítica).
+2. Implementar autenticação e autorização por profissional (crítica).
+3. Conectar webhook oficial com deduplicação e outbox (alta).
+4. Tornar equipe, serviços, expediente e pausas configuráveis (alta).
+5. Separar telas em arquivos próprios e adicionar testes completos de confirmação/cancelamento (média).
+
+Curto prazo: validar fluxo com a barbearia e cadastrar regras reais. Médio prazo: backend, login e integração Meta em ambiente de testes. Longo prazo: lembretes, relatórios, faltas e pagamentos se houver demanda. Escopo de produção ainda exige essas entregas; esta versão é um protótipo funcional local.
