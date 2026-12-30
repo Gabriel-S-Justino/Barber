@@ -11,6 +11,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(const BarberApp());
+      await tester.ensureVisible(find.text('Preencher dados de teste'));
       await tester.tap(find.text('Preencher dados de teste'));
       await tester.ensureVisible(find.text('Entrar na demonstração'));
       await tester.tap(find.text('Entrar na demonstração'));
@@ -44,22 +45,25 @@ void main() {
       (tester) async {
     await tester.pumpWidget(const BarberApp());
     final submit = find.text('Entrar na demonstração');
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
-    await tester.pumpAndSettle();
+    Future<void> submitLogin() async {
+      await tester.ensureVisible(submit);
+      await tester.pumpAndSettle();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+    }
+
+    await submitLogin();
     expect(find.text('Informe seu e-mail.'), findsOneWidget);
     expect(find.text('Informe sua senha.'), findsOneWidget);
     await tester.enterText(
         find.byKey(const Key('login-email')), 'email-invalido');
     await tester.enterText(
         find.byKey(const Key('login-password')), 'incorrect');
-    await tester.tap(submit);
-    await tester.pumpAndSettle();
+    await submitLogin();
     expect(find.text('Informe um e-mail válido.'), findsOneWidget);
     await tester.enterText(
         find.byKey(const Key('login-email')), 'outro@example.com');
-    await tester.tap(submit);
-    await tester.pumpAndSettle();
+    await submitLogin();
     expect(
         find.text('Use os dados de teste indicados abaixo.'), findsOneWidget);
     expect(find.text('Sua agenda, organizada.'), findsNothing);
@@ -90,6 +94,32 @@ void main() {
     await tester.pumpWidget(const BarberApp());
     expect(find.text('Mais tempo para\nfazer o seu melhor.'), findsOneWidget);
     expect(find.text('Bem-vindo de volta'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('employee login hides team, global filters and revenue',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const BarberApp());
+    await tester.ensureVisible(find.text('Testar como funcionário'));
+    await tester.tap(find.text('Testar como funcionário'));
+    await tester.ensureVisible(find.text('Entrar na demonstração'));
+    await tester.tap(find.text('Entrar na demonstração'));
+    await tester.pumpAndSettle();
+    expect(find.text('Funcionário • demonstração'), findsOneWidget);
+    expect(find.text('Minha agenda • Rafael Costa'), findsOneWidget);
+    expect(find.text('Equipe'), findsNothing);
+    expect(find.text('Todos os profissionais'), findsNothing);
+    expect(find.text('Receita agendada'), findsNothing);
+    await tester.tap(find.text('Serviços'));
+    await tester.pumpAndSettle();
+    expect(find.text('Corte de cabelo'), findsOneWidget);
+    await tester.tap(find.text('Agenda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Minha agenda • Rafael Costa'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../domain/access.dart';
 
 /// Demonstration UI only. Credentials are public examples, not authentication.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.onDemoLogin});
 
-  final VoidCallback onDemoLogin;
+  final ValueChanged<AppUser> onDemoLogin;
   static const demoEmail = 'demo@barbearia.app';
   static const demoPassword = 'demo1234';
 
@@ -29,14 +30,14 @@ class _LoginScreenState extends State<LoginScreen> {
   void submit() {
     setState(() => error = null);
     if (!formKey.currentState!.validate()) return;
-    if (email.text.trim().toLowerCase() != LoginScreen.demoEmail ||
-        password.text != LoginScreen.demoPassword) {
+    final user = DemoAuth.signIn(email.text, password.text);
+    if (user == null) {
       setState(() => error = 'Use os dados de teste indicados abaixo.');
       return;
     }
     // Do not store, transmit or log demonstration credentials.
     password.clear();
-    widget.onDemoLogin();
+    widget.onDemoLogin(user);
   }
 
   @override
@@ -187,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                               fontWeight: FontWeight.w700)),
                                       const SizedBox(height: 8),
                                       const Text(
-                                          'E-mail: demo@barbearia.app\nSenha: demo1234',
+                                          'Admin: admin@barbearia.app\nFuncionário: rafael@barbearia.app\nSenha para teste: demo1234',
                                           style: TextStyle(height: 1.6)),
                                       const SizedBox(height: 8),
                                       TextButton.icon(
@@ -201,6 +202,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                               size: 18),
                                           label: const Text(
                                               'Preencher dados de teste')),
+                                      TextButton.icon(
+                                          onPressed: () {
+                                            email.text = 'rafael@barbearia.app';
+                                            password.text =
+                                                LoginScreen.demoPassword;
+                                            setState(() => error = null);
+                                          },
+                                          icon: const Icon(Icons.person_outline,
+                                              size: 18),
+                                          label: const Text(
+                                              'Testar como funcionário')),
                                     ])),
                             const SizedBox(height: 20),
                             const Text(

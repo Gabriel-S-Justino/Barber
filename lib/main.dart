@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'domain/scheduling.dart';
+import 'domain/access.dart';
 import 'features/auth/login_screen.dart';
 
 void main() => runApp(const BarberApp());
@@ -41,22 +42,23 @@ class DemoSession extends StatefulWidget {
 }
 
 class _DemoSessionState extends State<DemoSession> {
-  bool entered = false;
+  AppUser? user;
   @override
-  Widget build(BuildContext context) => entered
-      ? Dashboard(onSignOut: () => setState(() => entered = false))
-      : LoginScreen(onDemoLogin: () => setState(() => entered = true));
+  Widget build(BuildContext context) => user != null
+      ? Dashboard(user: user!, onSignOut: () => setState(() => user = null))
+      : LoginScreen(onDemoLogin: (account) => setState(() => user = account));
 }
 
 class Dashboard extends StatefulWidget {
-  const Dashboard({super.key, this.onSignOut});
+  const Dashboard({super.key, required this.user, this.onSignOut});
+  final AppUser user;
   final VoidCallback? onSignOut;
   @override
   State<Dashboard> createState() => _DashboardState();
 }
 
 class _DashboardState extends State<Dashboard> {
-  final schedule = Schedule();
+  late final schedule = AuthorizedSchedule(Schedule(), widget.user);
   DateTime day = DateUtils.dateOnly(DateTime.now());
   String? barberId;
   int section = 0;
@@ -120,7 +122,9 @@ class _DashboardState extends State<Dashboard> {
                     (Icons.calendar_today_outlined, 'Agenda'),
                     (Icons.people_outline, 'Profissionais'),
                     (Icons.content_cut, 'Serviços'),
-                  ].indexed)
+                  ]
+                      .indexed
+                      .where((item) => widget.user.isAdmin || item.$1 != 1))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ListTile(
@@ -195,6 +199,7 @@ class _DashboardState extends State<Dashboard> {
                           ),
                         ),
                         Container(
+                          constraints: const BoxConstraints(maxWidth: 200),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 7,
@@ -203,9 +208,9 @@ class _DashboardState extends State<Dashboard> {
                             color: const Color(0xFFF1E9D6),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Text(
-                            'Modo demonstração',
-                            style: TextStyle(
+                          child: Text(
+                            '${widget.user.roleLabel} • demonstração',
+                            style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFF80642D),
                             ),
@@ -331,18 +336,21 @@ class _DashboardState extends State<Dashboard> {
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
-              selectedIndex: section,
-              onDestinationSelected: (i) => setState(() => section = i),
-              destinations: const [
-                NavigationDestination(
+              selectedIndex:
+                  widget.user.isAdmin ? section : (section == 2 ? 1 : 0),
+              onDestinationSelected: (i) => setState(
+                  () => section = widget.user.isAdmin ? i : (i == 1 ? 2 : 0)),
+              destinations: [
+                const NavigationDestination(
                   icon: Icon(Icons.calendar_today_outlined),
                   label: 'Agenda',
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.people_outline),
-                  label: 'Equipe',
-                ),
-                NavigationDestination(
+                if (widget.user.isAdmin)
+                  const NavigationDestination(
+                    icon: Icon(Icons.people_outline),
+                    label: 'Equipe',
+                  ),
+                const NavigationDestination(
                   icon: Icon(Icons.content_cut),
                   label: 'Serviços',
                 ),
@@ -374,12 +382,13 @@ class _DashboardState extends State<Dashboard> {
               Icons.calendar_month_outlined,
               c.maxWidth,
             ),
-            metric(
-              'Receita agendada',
-              'R\$ ${active.fold<int>(0, (s, b) => s + b.service.price)},00',
-              Icons.payments_outlined,
-              c.maxWidth,
-            ),
+            if (widget.user.isAdmin)
+              metric(
+                'Receita agendada',
+                'R\$ ${active.fold<int>(0, (s, b) => s + b.service.price)},00',
+                Icons.payments_outlined,
+                c.maxWidth,
+              ),
             metric(
               'Via WhatsApp',
               '${active.where((b) => b.source == 'WhatsApp').length}',
@@ -410,23 +419,27 @@ class _DashboardState extends State<Dashboard> {
               '${weekdays[day.weekday - 1]}, ${date(day)}/${day.year}',
             ),
           ),
-          SizedBox(
-              width: 280,
-              child: DropdownButton<String?>(
-                isExpanded: true,
-                value: barberId,
-                underline: const SizedBox.shrink(),
-                items: [
-                  const DropdownMenuItem(
-                    value: null,
-                    child: Text('Todos os profissionais'),
-                  ),
-                  ...Schedule.barbers.map(
-                    (b) => DropdownMenuItem(value: b.id, child: Text(b.name)),
-                  ),
-                ],
-                onChanged: (id) => setState(() => barberId = id),
-              )),
+          if (widget.user.isAdmin)
+            SizedBox(
+                width: 280,
+                child: DropdownButton<String?>(
+                  isExpanded: true,
+                  value: barberId,
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    const DropdownMenuItem(
+                      value: null,
+                      child: Text('Todos os profissionais'),
+                    ),
+                    ...schedule.professionals.map(
+                      (b) => DropdownMenuItem(value: b.id, child: Text(b.name)),
+                    ),
+                  ],
+                  onChanged: (id) => setState(() => barberId = id),
+                )),
+          if (!widget.user.isAdmin)
+            Text('Minha agenda • ${widget.user.name}',
+                style: const TextStyle(color: green)),
           TextButton(
             onPressed: () =>
                 setState(() => day = DateUtils.dateOnly(DateTime.now())),
@@ -590,7 +603,7 @@ class _DashboardState extends State<Dashboard> {
         ),
       );
 
-  List<Widget> professionals() => Schedule.barbers
+  List<Widget> professionals() => schedule.professionals
       .map(
         (b) => Padding(
           padding: const EdgeInsets.only(bottom: 14),
@@ -651,7 +664,7 @@ Widget panel(Widget child) => Container(
 
 class BookingDialog extends StatefulWidget {
   const BookingDialog({super.key, required this.schedule});
-  final Schedule schedule;
+  final AuthorizedSchedule schedule;
   @override
   State<BookingDialog> createState() => _BookingDialogState();
 }
@@ -676,7 +689,7 @@ class _BookingDialogState extends State<BookingDialog> {
     final slots = widget.schedule.slots(day, service);
     final available = start == null
         ? <Barber>[]
-        : Schedule.barbers
+        : widget.schedule.professionals
             .where((b) => widget.schedule.available(b, service, start!))
             .toList();
     return Dialog(

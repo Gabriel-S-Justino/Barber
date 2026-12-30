@@ -36,6 +36,22 @@ export PATH=/workspace/tools/flutter/bin:$PATH
 
 ## Arquitetura atual
 
+### Perfis de acesso (protótipo local)
+
+| Recurso | Admin (dono/TI) | Funcionário (barbeiro) |
+| --- | --- | --- |
+| Consultar agenda | Todos os profissionais | Apenas a própria |
+| Criar e cancelar reservas | Qualquer profissional | Apenas o próprio |
+| Consultar equipe e filtrar profissional | Sim | Não |
+| Resumo financeiro de reservas | Sim | Não |
+| Consultar catálogo e preços | Sim | Sim |
+
+`AppUser` representa a identidade e o vínculo com o profissional. `AuthorizedSchedule` aplica a política nas leituras e nas operações, inclusive contra chamadas diretas fora da tela. Não existe cadastro ou alteração de papéis pelo funcionário. Equipe e catálogo continuam sendo somente de consulta para ambos os perfis nesta versão; seus cadastros administrativos ainda não foram implementados.
+
+Contas públicas de demonstração: `admin@barbearia.app` (ou o alias anterior `demo@barbearia.app`), `rafael@barbearia.app`, `lucas@barbearia.app` e `andre@barbearia.app`. Senha de teste para todas: `demo1234`. Cada funcionário é vinculado ao profissional correspondente.
+
+**Não é uma barreira de segurança em produção:** papéis e dados ainda estão no cliente, sem autenticação real. Ao adicionar a API, obter identidade de sessão validada no servidor, carregar papel/vínculo no banco e aplicar a política em cada consulta e mutação. Nunca aceitar o papel ou profissional do payload como prova de autorização. O frontend continua apenas como apresentação das permissões.
+
 `lib/domain/scheduling.dart`: entidades e regras de disponibilidade independentes dos widgets; relógio injetável para testes. `lib/main.dart`: painel e diálogo demonstrativo. O estado é local e não constitui controle de concorrência distribuído. O frontend não deve ser a autoridade sobre preço, duração, permissões ou reserva em produção.
 
 ## Fluxo de produção proposto

@@ -30,7 +30,8 @@ class Booking {
   final Service service;
   final DateTime start;
   final String source;
-  BookingStatus status = BookingStatus.confirmed;
+  BookingStatus _status = BookingStatus.confirmed;
+  BookingStatus get status => _status;
   DateTime get end => start.add(Duration(minutes: service.minutes));
 }
 
@@ -123,6 +124,6 @@ class Schedule {
   }
 
   void cancel(Booking booking) {
-    booking.status = BookingStatus.cancelled;
+    booking._status = BookingStatus.cancelled;
   }
 }
