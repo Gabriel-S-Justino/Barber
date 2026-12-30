@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'domain/scheduling.dart';
+import 'features/auth/login_screen.dart';
 
 void main() => runApp(const BarberApp());
 
@@ -29,12 +30,27 @@ class BarberApp extends StatelessWidget {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
-        home: const Dashboard(),
+        home: const DemoSession(),
       );
 }
 
+class DemoSession extends StatefulWidget {
+  const DemoSession({super.key});
+  @override
+  State<DemoSession> createState() => _DemoSessionState();
+}
+
+class _DemoSessionState extends State<DemoSession> {
+  bool entered = false;
+  @override
+  Widget build(BuildContext context) => entered
+      ? Dashboard(onSignOut: () => setState(() => entered = false))
+      : LoginScreen(onDemoLogin: () => setState(() => entered = true));
+}
+
 class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
+  const Dashboard({super.key, this.onSignOut});
+  final VoidCallback? onSignOut;
   @override
   State<Dashboard> createState() => _DashboardState();
 }
@@ -194,6 +210,11 @@ class _DashboardState extends State<Dashboard> {
                               color: Color(0xFF80642D),
                             ),
                           ),
+                        ),
+                        IconButton(
+                          tooltip: 'Sair da demonstração',
+                          onPressed: widget.onSignOut,
+                          icon: const Icon(Icons.logout, color: muted),
                         ),
                       ],
                     ),

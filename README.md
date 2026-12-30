@@ -4,6 +4,7 @@ Painel responsivo para **uma barbearia**, usado pela gestão e pelos profissiona
 
 ## O que esta versão faz
 
+- Tela inicial de login responsiva, validação, mostrar/ocultar senha e saída do painel. Acesso **somente demonstrativo** com `demo@barbearia.app` / `demo1234`; não representa autenticação nem controle de acesso. Credenciais não são transmitidas ou persistidas. Sair reinicia o estado demonstrativo da agenda.
 - Agenda por data e profissional, cancelamento com confirmação e indicadores dos agendamentos filtrados.
 - Catálogo demonstrativo de três profissionais e três serviços.
 - Simulação do fluxo de WhatsApp: nome → serviço → data → horário → profissional disponível → confirmação.
@@ -24,7 +25,7 @@ flutter test
 flutter build web
 ```
 
-Validado neste workspace com Flutter 3.50.4 / Dart 3.14.4: sete testes passaram e a compilação web foi concluída. A análise estática identificou dois avisos informativos de descontinuação do import `package:flutter/material.dart` (app e teste). A migração indicada pelo SDK é para `material_ui`; permanece pendente e não foi ocultada. Android/iOS têm os projetos gerados, mas não foram compilados nem testados em dispositivo.
+Validação com Flutter 3.50.4 / Dart 3.14.4: testes de regras de agenda, entrada/saída, validação de credenciais demonstrativas, visibilidade de senha e layout móvel/desktop. O SDK indica descontinuação do import `package:flutter/material.dart`; a migração para `material_ui` permanece pendente. Android/iOS têm os projetos gerados, mas não foram compilados nem testados em dispositivo.
 
 Neste workspace, o SDK está em `/workspace/tools/flutter` e o cache de pacotes deve ficar em um diretório gravável:
 
