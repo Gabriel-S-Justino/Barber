@@ -2,7 +2,7 @@
 
 Marca provisória **BARBER**, com uma silhueta horizontal de tesoura e o nome vazado dentro da lâmina, implementada em `lib/ui/barber_logo.dart`. O emblema ilustrado anterior permanece apenas como arquivo histórico, fora dos assets empacotados. Nome sujeito à definição da barbearia; não representa verificação de disponibilidade de marca.
 
-O logo abre e fecha a tesoura duas vezes na entrada, ao passar o mouse, tocar ou ativar por Enter/Espaço. Cada execução dura 1,4 segundo e termina em repouso, sem timer nem loop contínuo. `MediaQuery.disableAnimations` interrompe e desativa o movimento; `FocusableActionDetector` oferece foco visível e teclado. O `CustomPainter` repinta apenas a marca, isolada por `RepaintBoundary`, sem reconstruir o formulário a cada frame.
+A tesoura é estática: sem animação de entrada, hover, toque ou teclado e sem controladores de animação. O desenho segue a proporção de uma tesoura de corte de cabelo: lâminas longas e estreitas, ponta fina, parafuso central, anéis de tamanhos diferentes e apoio de dedo. O nome permanece recortado na lâmina. O logo possui semântica de imagem, sem ação de botão, e seu `CustomPainter` não solicita repinturas contínuas.
 
 ## Paleta fria
 

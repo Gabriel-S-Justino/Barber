@@ -1,46 +1,44 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:barbearia/ui/barber_logo.dart';
 
 void main() {
-  Widget host({bool reduceMotion = false}) => MaterialApp(
-          home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduceMotion),
-        child: const Scaffold(body: Center(child: BarberLogo())),
-      ));
+  Widget host({double width = 260}) =>
+      MaterialApp(home: Scaffold(body: Center(child: BarberLogo(size: width))));
 
-  testWidgets('logo animates once, settles and replays on tap', (tester) async {
-    await tester.pumpWidget(host());
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.binding.hasScheduledFrame, true);
-    await tester.pumpAndSettle();
-    expect(tester.binding.hasScheduledFrame, false);
-    await tester.tap(find.byType(BarberLogo));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.binding.hasScheduledFrame, true);
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-  });
-  testWidgets('reduced motion keeps mark static including after activation',
+  testWidgets('classic scissors remain static after entry and touch',
       (tester) async {
-    await tester.pumpWidget(host(reduceMotion: true));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(BarberLogo));
-    await tester.pump();
-    expect(tester.binding.hasScheduledFrame, false);
-    expect(find.byType(Image), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-  testWidgets('keyboard focus and Enter replay the mark', (tester) async {
     await tester.pumpWidget(host());
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.binding.hasScheduledFrame, true);
-    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, false);
+    await tester.tap(find.byType(BarberLogo));
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.binding.hasScheduledFrame, false);
+    expect(
+        find.descendant(
+            of: find.byType(BarberLogo),
+            matching: find.byType(GestureDetector)),
+        findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('logo has an image description and no animation action',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(host());
+    expect(
+        tester.getSemantics(find.byType(BarberLogo)),
+        matchesSemantics(
+          label: 'BARBER, barbearia. Tesoura clássica de barbeiro',
+          isImage: true,
+        ));
+    semantics.dispose();
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('static mark keeps its aspect ratio at narrow widths',
+      (tester) async {
+    await tester.pumpWidget(host(width: 180));
+    final size = tester.getSize(find.byType(BarberLogo));
+    expect(size.width / size.height, closeTo(460 / 220, .001));
     expect(tester.takeException(), isNull);
   });
 }
