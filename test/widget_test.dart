@@ -125,4 +125,49 @@ void main() {
     expect(find.text('Minha agenda • Rafael Costa'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'global dark theme follows desktop navigation and calendar dialogs',
+      (tester) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const BarberApp());
+    final loginScheme =
+        Theme.of(tester.element(find.byKey(const Key('login-email'))))
+            .colorScheme;
+    expect(loginScheme.brightness, Brightness.dark);
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance(), y = b.computeLuminance();
+      return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
+    }
+
+    expect(contrast(loginScheme.primary, loginScheme.onPrimary),
+        greaterThanOrEqualTo(7));
+    await tester.ensureVisible(find.text('Preencher dados de teste'));
+    await tester.tap(find.text('Preencher dados de teste'));
+    await tester.ensureVisible(find.text('Entrar na demonstração'));
+    await tester.tap(find.text('Entrar na demonstração'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profissionais'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rafael Costa'), findsOneWidget);
+    await tester.tap(find.text('Serviços'));
+    await tester.pumpAndSettle();
+    expect(find.text('Corte de cabelo'), findsOneWidget);
+    await tester.tap(find.text('Agenda'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Novo agendamento'));
+    await tester.pumpAndSettle();
+    expect(
+        Theme.of(tester.element(find.byType(Dialog))).colorScheme, loginScheme);
+    await tester.ensureVisible(find.textContaining('2. Data:'));
+    await tester.tap(find.textContaining('2. Data:'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    expect(Theme.of(tester.element(find.byType(DatePickerDialog))).colorScheme,
+        loginScheme);
+    expect(tester.takeException(), isNull);
+  });
 }

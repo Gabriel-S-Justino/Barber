@@ -46,25 +46,21 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Theme(
-        data: loginTheme(Theme.of(context)),
-        child: Builder(
-            builder: (context) => Scaffold(
-                    body: SafeArea(
-                  child: LayoutBuilder(
-                      builder: (context, constraints) => SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                  minHeight: constraints.maxHeight),
-                              child: Center(
-                                  child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 32),
-                                      child: form(context))),
-                            ),
-                          )),
-                ))),
-      );
+  Widget build(BuildContext context) => Scaffold(
+          body: SafeArea(
+        child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Center(
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 32),
+                            child: form(context))),
+                  ),
+                )),
+      ));
 
   Widget form(BuildContext context) => ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
@@ -75,12 +71,12 @@ class _LoginScreenState extends State<LoginScreen> {
             Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: BrandColors.surface,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: BrandColors.line),
                   boxShadow: const [
                     BoxShadow(
-                        color: Color(0x0714243A),
+                        color: Color(0x26000000),
                         blurRadius: 32,
                         offset: Offset(0, 12))
                   ],
@@ -97,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 28),
                           const Text('ÁREA DA EQUIPE',
                               style: TextStyle(
-                                  color: BrandColors.primary,
+                                  color: BrandColors.gold,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 2.4)),
@@ -106,13 +102,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               style: TextStyle(
                                   fontSize: 29,
                                   fontWeight: FontWeight.w700,
-                                  color: BrandColors.navy,
+                                  color: BrandColors.text,
                                   letterSpacing: -0.8,
                                   height: 1.2)),
                           const SizedBox(height: 10),
                           const Text('Sua próxima jornada começa aqui.',
                               style: TextStyle(
-                                  color: BrandColors.slate,
+                                  color: BrandColors.textMuted,
                                   fontSize: 14,
                                   height: 1.6)),
                           const SizedBox(height: 28),
@@ -186,7 +182,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               'Exclusivo para a gestão e os profissionais da barbearia.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                  color: BrandColors.slate,
+                                  color: BrandColors.textMuted,
                                   fontSize: 12,
                                   height: 1.6)),
                         ]))),
@@ -195,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: BoxDecoration(
-                    color: const Color(0xFFE8EFF6),
+                    color: BrandColors.surfaceRaised,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: BrandColors.line)),
                 child: Column(
@@ -203,12 +199,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       const Row(children: [
                         Icon(Icons.science_outlined,
-                            size: 18, color: BrandColors.primary),
+                            size: 18, color: BrandColors.gold),
                         SizedBox(width: 8),
                         Expanded(
                             child: Text('Explore a demonstração',
                                 style: TextStyle(
-                                    color: BrandColors.navy,
+                                    color: BrandColors.text,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13)))
                       ]),
@@ -216,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Text(
                           'Admin: admin@barbearia.app\nFuncionário: rafael@barbearia.app\nSenha para teste: demo1234',
                           style: TextStyle(
-                              color: BrandColors.slate,
+                              color: BrandColors.textMuted,
                               fontSize: 12,
                               height: 1.7)),
                       const SizedBox(height: 8),
@@ -235,6 +231,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 'Esta tela é demonstrativa e ainda não autentica usuários. Use apenas os dados de teste.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: BrandColors.slate, fontSize: 12, height: 1.6)),
+                    color: BrandColors.textMuted, fontSize: 12, height: 1.6)),
           ]));
 }
