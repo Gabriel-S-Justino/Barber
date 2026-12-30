@@ -1,8 +1,8 @@
 # Identidade visual — login BARBER
 
-Marca provisória **BARBER**, com uma silhueta horizontal de tesoura e o nome vazado dentro da lâmina, implementada em `lib/ui/barber_logo.dart`. O emblema ilustrado anterior permanece apenas como arquivo histórico, fora dos assets empacotados. Nome sujeito à definição da barbearia; não representa verificação de disponibilidade de marca.
+Marca provisória **BARBER**, com uma silhueta diagonal de tesoura e o nome vazado dentro da lâmina, implementada em `lib/ui/barber_logo.dart`. O emblema ilustrado anterior permanece apenas como arquivo histórico, fora dos assets empacotados. Nome sujeito à definição da barbearia; não representa verificação de disponibilidade de marca.
 
-A tesoura é estática: sem animação de entrada, hover, toque ou teclado e sem controladores de animação. O desenho segue a proporção de uma tesoura de corte de cabelo: lâminas longas e estreitas, ponta fina, parafuso central, anéis de tamanhos diferentes e apoio de dedo. O nome permanece recortado na lâmina. O logo possui semântica de imagem, sem ação de botão, e seu `CustomPainter` não solicita repinturas contínuas.
+A tesoura é estática: sem animação de entrada, hover, toque ou teclado e sem controladores de animação. O desenho segue a proporção de uma tesoura de corte de cabelo: lâminas longas e estreitas, ponta fina, parafuso central, anéis de tamanhos diferentes e apoio de dedo. O nome permanece recortado na lâmina, em Roboto Condensed Bold de 22 unidades, com espaçamento de 1,2. A tesoura tem uma inclinação adicional de aproximadamente 14° para cima à direita. A legenda “CORTES & BARBAS” fica horizontal abaixo das lâminas, em Roboto Condensed Regular de 14 unidades e espaçamento de 2,8; a inscrição minúscula da segunda lâmina foi removida. O logo possui semântica de imagem, sem ação de botão, e seu `CustomPainter` não solicita repinturas contínuas.
 
 ## Paleta fria
 
@@ -19,7 +19,7 @@ Contrastes calculados por luminância relativa sRGB para cores sólidas. A marca
 
 ## Tipografia e layout
 
-Uma família sans-serif Roboto empacotada localmente, sem dependência de download de fonte. Pesos 400/500/700; 600 usa o peso mais próximo disponível. Licença em `assets/fonts/LICENSE.txt`. Entrelinha de 1,2 nos títulos e 1,6–1,7 nos textos.
+Roboto para a interface e Roboto Condensed para o logotipo, ambas empacotadas localmente, sem dependência de download de fonte. Pesos 400/500/700; 600 usa o peso mais próximo disponível. Licenças em `assets/fonts/LICENSE.txt` e `assets/fonts/RobotoCondensed-LICENSE.txt`. Entrelinha de 1,2 nos títulos e 1,6–1,7 nos textos.
 
 | Uso | Tamanho |
 | --- | --- |
@@ -28,7 +28,8 @@ Uma família sans-serif Roboto empacotada localmente, sem dependência de downlo
 | Apoio do formulário | 14 px |
 | Botão e apoio da marca | 15 px |
 | Título do formulário | 29 px |
-| Marca recortada na lâmina | 32 unidades no desenho vetorial |
+| Marca recortada na lâmina | 22 unidades no desenho vetorial |
+| Legenda da marca | 14 unidades no desenho vetorial |
 
 O login usa uma única coluna de até 460 px em desktop e celular. O logo fica dentro do cartão do formulário, alinhado à borda esquerda dos campos, respeitando a proporção da tesoura. O painel lateral foi removido. A página pode rolar em telas de pouca altura. O logo tem descrição semântica e os controles preservam nomes acessíveis.
 

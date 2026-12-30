@@ -14,6 +14,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
+    - family: BarberCondensed
+      fonts:
+        - asset: assets/fonts/RobotoCondensed-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/RobotoCondensed-Bold.ttf
+          weight: 700
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf

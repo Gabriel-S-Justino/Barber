@@ -13,7 +13,7 @@ class BarberLogo extends StatelessWidget {
         child: SizedBox(
             width: size,
             child: const AspectRatio(
-              aspectRatio: 460 / 220,
+              aspectRatio: 460 / 270,
               child: RepaintBoundary(
                   child: CustomPaint(painter: _BarberShearsPainter())),
             )),
@@ -26,7 +26,13 @@ class _BarberShearsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.scale(size.width / 460, size.height / 220);
+    canvas.scale(size.width / 460, size.height / 270);
+    canvas.save();
+    // Optical balance: shears rise to the right, leaving room for the caption.
+    canvas.translate(230, 116);
+    canvas.rotate(-.25);
+    canvas.scale(.9);
+    canvas.translate(-230, -110);
     final ink = Paint()..color = BrandColors.navy;
 
     void arm(bool fingerSide) {
@@ -75,24 +81,26 @@ class _BarberShearsPainter extends CustomPainter {
       }
       if (!fingerSide) canvas.restore();
       canvas.drawPath(blade, ink);
-      final label = TextPainter(
-          text: TextSpan(
-              text: fingerSide ? 'BARBER' : 'BARBEARIA',
-              style: TextStyle(
-                fontFamily: 'Roboto',
-                foreground: Paint()..blendMode = BlendMode.clear,
-                fontWeight: fingerSide ? FontWeight.w700 : FontWeight.w500,
-                fontSize: fingerSide ? 16 : 9,
-                letterSpacing: fingerSide ? 1.8 : 2,
-                height: 1,
-              )),
-          textDirection: TextDirection.ltr)
-        ..layout();
-      canvas.save();
-      canvas.clipPath(blade);
-      label.paint(canvas, Offset(42, fingerSide ? -5 : -1));
-      canvas.restore();
-      label.dispose();
+      if (fingerSide) {
+        final label = TextPainter(
+            text: TextSpan(
+                text: 'BARBER',
+                style: TextStyle(
+                  fontFamily: 'BarberCondensed',
+                  foreground: Paint()..blendMode = BlendMode.clear,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 22,
+                  letterSpacing: 1.2,
+                  height: 1,
+                )),
+            textDirection: TextDirection.ltr)
+          ..layout();
+        canvas.save();
+        canvas.clipPath(blade);
+        label.paint(canvas, const Offset(42, -9));
+        canvas.restore();
+        label.dispose();
+      }
       canvas.restore();
       canvas.restore();
     }
@@ -109,6 +117,22 @@ class _BarberShearsPainter extends CustomPainter {
           ..color = BrandColors.navy
           ..strokeWidth = 1.5
           ..strokeCap = StrokeCap.round);
+    canvas.restore();
+    final caption = TextPainter(
+        text: const TextSpan(
+          text: 'CORTES & BARBAS',
+          style: TextStyle(
+              fontFamily: 'BarberCondensed',
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 2.8,
+              color: BrandColors.primary,
+              height: 1),
+        ),
+        textDirection: TextDirection.ltr)
+      ..layout();
+    caption.paint(canvas, const Offset(225, 214));
+    caption.dispose();
     canvas.restore();
   }
 
