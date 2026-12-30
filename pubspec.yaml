@@ -14,7 +14,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/branding/scissors-razor-emblem.png
+    - assets/branding/barbershop-emblem.png
   fonts:
     - family: Roboto
       fonts:

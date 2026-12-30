@@ -1,8 +1,8 @@
 # Identidade visual — login BARBER
 
-O logo usa a referência enviada pelo usuário: tesoura clássica com anéis no topo, lâminas para baixo e navalha cruzada ao fundo. O arquivo `assets/branding/scissors-razor-emblem.png` é uma adaptação da imagem por edição assistida, com fundo transparente e silhuetas azul-marinho. Não contém nomes, palavras ou inscrições. As versões anteriores ficam fora dos assets empacotados.
+O login usa a composição enviada mais recentemente pelo usuário: tesoura, navalha, poste de barbearia, pente e moldura ornamental, em preto sobre branco, sem inscrições. O arquivo `assets/branding/barbershop-emblem.png` foi materializado por edição assistida a partir da imagem visível na conversa, preservando a composição. Não é uma promessa de equivalência byte a byte com o arquivo original. As versões anteriores ficam fora dos assets empacotados.
 
-O componente `lib/ui/barber_logo.dart` exibe somente a imagem, maior e centralizada acima dos campos. A moldura, as faixas, as bordas e os ornamentos foram removidos. Não há desenho adicional, lettering, ação de clique ou animação no logo. O espaço reservado usa proporção 460:340 e `BoxFit.contain`, para preservar a imagem inteira em telas pequenas e grandes.
+O componente `lib/ui/barber_logo.dart` exibe somente a imagem, completa, estática e centralizada acima dos campos. A moldura ornamental pertence à própria imagem; o Flutter não acrescenta bordas, faixas ou ornamentos. `BoxFit.contain` preserva a composição inteira, sem cortes ou distorções. O logo tem uma descrição semântica e não possui ação de clique ou animação.
 
 ## Paleta fria
 
@@ -15,7 +15,7 @@ O componente `lib/ui/barber_logo.dart` exibe somente a imagem, maior e centraliz
 | paleBlue | `#DCEAF5` | Detalhes de identidade reservados | 12,75:1 sobre marinho |
 | line | `#DCE5EE` | Divisórias decorativas e bordas | Não usar como texto |
 
-Contrastes calculados por luminância relativa sRGB para cores sólidas. O emblema usa silhuetas marinho sobre o cartão branco. Campos também têm rótulos persistentes e preenchimento; o foco usa borda azul de 2 px. Os campos ficam agrupados em um cartão branco, com o acesso demonstrativo em uma área separada.
+Contrastes calculados por luminância relativa sRGB para cores sólidas. O emblema permanece preto sobre branco, como a nova referência; os controles mantêm a paleta fria. Campos também têm rótulos persistentes e preenchimento; o foco usa borda azul de 2 px. Os campos ficam agrupados em um cartão branco, com o acesso demonstrativo em uma área separada.
 
 ## Tipografia e layout
 
@@ -33,4 +33,4 @@ O login usa uma única coluna de até 460 px em desktop e celular. O logo fica d
 
 ## Escopo do tema
 
-O login aplica os tokens via `loginTheme`, isolado do tema legado da agenda. O cartão usa branco, com emblema marinho e fundo gelo. Isso não implementa um seletor global de modo escuro. Próxima etapa visual: estender os tokens à agenda, equipe, serviços e diálogos após validar esta direção com o usuário.
+O login aplica os tokens via `loginTheme`, isolado do tema legado da agenda. O cartão usa branco, com emblema preto e fundo gelo. Isso não implementa um seletor global de modo escuro. Próxima etapa visual: estender os tokens à agenda, equipe, serviços e diálogos após validar esta direção com o usuário.

@@ -29,7 +29,7 @@ void main() {
         tester.getSemantics(find.byType(BarberLogo)),
         matchesSemantics(
           label:
-              'Símbolo de barbearia: tesoura e navalha cruzadas, sem inscrições',
+              'Logotipo de barbearia com tesoura, navalha, poste, pente e moldura ornamental',
           isImage: true,
         ));
     semantics.dispose();

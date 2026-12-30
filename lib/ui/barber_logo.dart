@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Displays only the reference emblem, without a frame or added lettering.
+/// Displays only the reference emblem, without additional artwork or lettering.
 class BarberLogo extends StatelessWidget {
   const BarberLogo({super.key, this.size = 260});
   final double size;
@@ -8,14 +8,14 @@ class BarberLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         label:
-            'Símbolo de barbearia: tesoura e navalha cruzadas, sem inscrições',
+            'Logotipo de barbearia com tesoura, navalha, poste, pente e moldura ornamental',
         image: true,
         child: SizedBox(
             width: size,
             child: AspectRatio(
               aspectRatio: 460 / 340,
               child: Image.asset(
-                'assets/branding/scissors-razor-emblem.png',
+                'assets/branding/barbershop-emblem.png',
                 fit: BoxFit.contain,
                 alignment: Alignment.center,
                 filterQuality: FilterQuality.high,
