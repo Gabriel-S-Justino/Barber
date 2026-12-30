@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:barbearia/main.dart';
+import 'package:barbearia/ui/barber_logo.dart';
 
 void main() {
   testWidgets(
@@ -92,7 +93,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const BarberApp());
-    expect(find.text('Mais tempo para\nfazer o seu melhor.'), findsOneWidget);
+    expect(find.byType(BarberLogo), findsOneWidget);
+    expect(tester.getRect(find.byType(BarberLogo)).left,
+        tester.getRect(find.byKey(const Key('login-email'))).left);
     expect(find.text('Bem-vindo de volta'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

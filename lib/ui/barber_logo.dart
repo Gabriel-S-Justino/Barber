@@ -65,20 +65,22 @@ class _BarberLogoState extends State<BarberLogo>
               child: GestureDetector(
                 excludeFromSemantics: true,
                 onTap: replay,
-                child: Container(
-                  width: widget.size,
-                  height: widget.size * .59,
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: focused
-                              ? BrandColors.paleBlue
-                              : Colors.transparent,
-                          width: 2)),
-                  child: RepaintBoundary(
-                      child:
-                          CustomPaint(painter: _WordmarkPainter(controller))),
-                ),
+                child: SizedBox(
+                    width: widget.size,
+                    child: AspectRatio(
+                        aspectRatio: 460 / 190,
+                        child: Container(
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                  color: focused
+                                      ? BrandColors.primary
+                                      : Colors.transparent,
+                                  width: 2)),
+                          child: RepaintBoundary(
+                              child: CustomPaint(
+                                  painter: _WordmarkPainter(controller))),
+                        ))),
               )),
         ),
       );
@@ -91,74 +93,92 @@ class _WordmarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.scale(size.width / 340, size.height / 200);
-    const color = BrandColors.paleBlue;
-    void text(String value, double x, double y, double fontSize,
-        {double spacing = 0, FontWeight weight = FontWeight.w700}) {
-      final painter = TextPainter(
-          text: TextSpan(
-              text: value,
-              style: TextStyle(
-                  fontFamily: 'Roboto',
-                  color: color,
-                  fontSize: fontSize,
-                  fontWeight: weight,
-                  letterSpacing: spacing,
-                  height: 1)),
-          textDirection: TextDirection.ltr)
-        ..layout();
-      painter.paint(canvas, Offset(x, y));
-      painter.dispose();
-    }
-
-    text('BAR', 12, 67, 49, spacing: -2);
-    text('BER', 222, 67, 49, spacing: -2);
-    // Two short closing gestures, then a quiet resting pose.
+    canvas.scale(size.width / 460, size.height / 190);
     final t = animation.value;
     final pulse =
         t < .8 ? math.pow(math.sin(t / .8 * math.pi * 2), 2).toDouble() : 0.0;
-    final angle = .34 - pulse * .24;
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final fill = Paint()..color = color;
-    for (final side in [-1.0, 1.0]) {
+    final angle = pulse * .055;
+    final ink = Paint()..color = BrandColors.navy;
+
+    void arm(bool upper) {
       canvas.save();
-      canvas.translate(170, 75);
-      canvas.rotate(side * angle);
+      canvas.translate(154, 96);
+      canvas.rotate(upper ? angle : -angle);
+      canvas.saveLayer(const Rect.fromLTWH(-150, -100, 460, 200), Paint());
       final blade = Path()
-        ..moveTo(-1.8, 4)
-        ..lineTo(-3, -62)
-        ..quadraticBezierTo(6, -48, 3, 4)
+        ..moveTo(-5, 5)
+        ..cubicTo(35, -63, 145, -75, 290, -56)
+        ..cubicTo(210, -10, 140, 14, 50, 16)
+        ..quadraticBezierTo(10, 16, -5, 5)
         ..close();
-      canvas.drawPath(blade, fill);
-      final shank = Path()
-        ..moveTo(0, 2)
-        ..lineTo(0, 28)
-        ..quadraticBezierTo(0, 34, 4 * side, 37);
-      canvas.drawPath(shank, stroke);
-      canvas.drawOval(
-          Rect.fromCenter(center: const Offset(0, 48), width: 22, height: 28),
-          stroke);
-      if (side == 1) {
+      final neck = Path()
+        ..moveTo(8, -12)
+        ..lineTo(-88, 20)
+        ..lineTo(-74, 48)
+        ..lineTo(19, 10)
+        ..close();
+      final ring = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(Rect.fromCenter(
+            center: const Offset(-100, 48), width: 70, height: 78))
+        ..addOval(Rect.fromCenter(
+            center: const Offset(-100, 48), width: 42, height: 48));
+      if (!upper) {
+        canvas.save();
+        canvas.scale(1, -1);
+      }
+      canvas.drawPath(neck, ink);
+      canvas.drawPath(ring, ink);
+      canvas.drawPath(blade, ink);
+      if (upper) {
         canvas.drawPath(
             Path()
-              ..moveTo(10, 55)
-              ..quadraticBezierTo(17, 63, 21, 57),
-            stroke);
+              ..moveTo(-121, 76)
+              ..quadraticBezierTo(-151, 93, -143, 68)
+              ..lineTo(-136, 71)
+              ..quadraticBezierTo(-135, 83, -125, 70)
+              ..close(),
+            ink);
       }
+      if (!upper) canvas.restore();
+      // Actual negative space cut into the silhouette, not an overlaid label.
+      final cut = Paint()..blendMode = BlendMode.clear;
+      final label = TextPainter(
+          text: TextSpan(
+              text: upper ? 'BARBER' : 'BARBEARIA',
+              style: TextStyle(
+                fontFamily: 'Roboto',
+                foreground: cut,
+                fontWeight: upper ? FontWeight.w700 : FontWeight.w500,
+                fontSize: upper ? 32 : 13,
+                letterSpacing: upper ? 2.3 : 3.5,
+                height: 1,
+              )),
+          textDirection: TextDirection.ltr)
+        ..layout();
+      canvas.save();
+      final clip = upper
+          ? blade
+          : blade.transform(Matrix4.diagonal3Values(1, -1, 1).storage);
+      canvas.clipPath(clip);
+      label.paint(canvas, upper ? const Offset(57, -47) : const Offset(67, 29));
+      canvas.restore();
+      label.dispose();
+      canvas.restore();
       canvas.restore();
     }
-    canvas.drawCircle(const Offset(170, 75), 5, fill);
+
+    arm(false);
+    arm(true);
+    canvas.drawCircle(const Offset(154, 96), 11, ink);
     canvas.drawCircle(
-        const Offset(170, 75), 1.8, Paint()..color = BrandColors.navy);
+        const Offset(154, 96), 5, Paint()..color = BrandColors.ice);
     canvas.drawLine(
-        const Offset(12, 155), const Offset(88, 155), stroke..strokeWidth = .8);
-    canvas.drawLine(const Offset(252, 155), const Offset(328, 155), stroke);
-    text('BARBEARIA', 104, 148, 12, spacing: 3, weight: FontWeight.w500);
+        const Offset(152, 94),
+        const Offset(156, 98),
+        Paint()
+          ..color = BrandColors.navy
+          ..strokeWidth = 1.5);
     canvas.restore();
   }
 

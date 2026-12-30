@@ -49,36 +49,21 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) => Theme(
         data: loginTheme(Theme.of(context)),
         child: Builder(
-            builder: (context) => Scaffold(body: SafeArea(
-                    child: LayoutBuilder(builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 960;
-                  if (wide) {
-                    return Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Expanded(flex: 5, child: _BrandPanel()),
-                          Expanded(
-                              flex: 6,
-                              child: SingleChildScrollView(
-                                  child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                    minHeight: constraints.maxHeight),
-                                child: Center(
-                                    child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 48, vertical: 40),
-                                        child: form(context))),
-                              ))),
-                        ]);
-                  }
-                  return SingleChildScrollView(
-                      child: Column(children: [
-                    const _BrandPanel(compact: true),
-                    Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-                        child: form(context)),
-                  ]));
-                })))),
+            builder: (context) => Scaffold(
+                    body: SafeArea(
+                  child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight),
+                              child: Center(
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16, vertical: 32),
+                                      child: form(context))),
+                            ),
+                          )),
+                ))),
       );
 
   Widget form(BuildContext context) => ConstrainedBox(
@@ -106,6 +91,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          const Align(
+                              alignment: Alignment.centerLeft,
+                              child: BarberLogo(size: 400)),
+                          const SizedBox(height: 28),
                           const Text('ÁREA DA EQUIPE',
                               style: TextStyle(
                                   color: BrandColors.primary,
@@ -248,80 +237,4 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: TextStyle(
                     color: BrandColors.slate, fontSize: 12, height: 1.6)),
           ]));
-}
-
-class _BrandPanel extends StatelessWidget {
-  const _BrandPanel({this.compact = false});
-  final bool compact;
-  @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-            gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-              Color(0xFF1B304C),
-              BrandColors.navy,
-              Color(0xFF0E1B2E)
-            ])),
-        child: compact
-            ? const Padding(
-                padding: EdgeInsets.symmetric(vertical: 28, horizontal: 24),
-                child: Column(children: [
-                  BarberLogo(size: 260),
-                  SizedBox(height: 16),
-                  Text('GESTÃO COM PERSONALIDADE.',
-                      style: TextStyle(
-                          color: BrandColors.paleBlue,
-                          fontSize: 10,
-                          letterSpacing: 2.4)),
-                ]))
-            : LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                      constraints:
-                          BoxConstraints(minHeight: constraints.maxHeight),
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 48, vertical: 32),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text('FEITO PARA QUEM TEM ESTILO.',
-                                    style: TextStyle(
-                                        color: Color(0xFFAFC6DE),
-                                        fontSize: 10,
-                                        letterSpacing: 2.5)),
-                                const SizedBox(height: 24),
-                                const Center(child: BarberLogo(size: 340)),
-                                const SizedBox(height: 36),
-                                const Text(
-                                    'Mais tempo para\nfazer o seu melhor.',
-                                    style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 36,
-                                        fontWeight: FontWeight.w600,
-                                        height: 1.2,
-                                        letterSpacing: -1)),
-                                const SizedBox(height: 18),
-                                const Text(
-                                    'Seu talento transforma o visual.\nA gente organiza o resto.',
-                                    style: TextStyle(
-                                        color: Color(0xFFB6C9DD),
-                                        fontSize: 15,
-                                        height: 1.7)),
-                                const SizedBox(height: 32),
-                                Container(
-                                    height: 1, color: const Color(0xFF38506C)),
-                                const SizedBox(height: 18),
-                                const Text('AGENDA  /  EQUIPE  /  EXPERIÊNCIA',
-                                    style: TextStyle(
-                                        color: Color(0xFFAFC6DE),
-                                        fontSize: 10,
-                                        letterSpacing: 1.5)),
-                              ])),
-                    ))),
-      );
 }
