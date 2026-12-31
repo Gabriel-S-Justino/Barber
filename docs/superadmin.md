@@ -96,6 +96,6 @@ Logout global, expiração, troca de senha, desativação ou remoção das flags
 
 ## Limites e validação
 
-Este recurso foi criado no backend; o Flutter demonstrativo ainda não contém login/painel de superadmin nem integração com a API. O cargo não recebe acesso a segredos de ambiente ou comandos de infraestrutura pela API. Número/segredos Meta continuam configurados por operação controlada, sem expor seus valores no painel global.
+O Flutter inclui login/painel de superadmin integrado à API; o Django Admin está disponível em `/admin/`. Consulte [integração](integration.md). O cargo não recebe acesso a segredos de ambiente ou comandos de infraestrutura pela API. Número/segredos Meta continuam configurados por operação controlada, sem expor seus valores no painel global.
 
 A suíte cobre login global, rejeição de admin/funcionário/staff isolado, separação de tokens, delegação e RLS com papel sem privilégios, auditoria nos dois escopos, revogação, suspensão/reativação, convite de dono, senha global, limite de sessões e corrida entre superadmins. MFA e recuperação automática de senha permanecem pendências; usar credenciais exclusivas e proteger o acesso global na implantação.

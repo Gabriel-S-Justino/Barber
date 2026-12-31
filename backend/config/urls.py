@@ -3,6 +3,7 @@ from drf_spectacular.views import SpectacularAPIView
 from rest_framework.routers import APIRootView, DefaultRouter
 
 from core import platform_views, views, whatsapp
+from core.admin import site
 from core.platform_auth import PlatformAuthentication, SuperadminOnly
 
 router = DefaultRouter()
@@ -27,6 +28,7 @@ class PlatformAPIRootView(APIRootView):
 
 platform_router.APIRootView = PlatformAPIRootView
 urlpatterns = [
+    path("admin/", site.urls),
     path("api/v1/platform/auth/login/", platform_views.PlatformLoginView.as_view()),
     path("api/v1/platform/auth/me/", platform_views.PlatformMeView.as_view()),
     path("api/v1/platform/auth/logout/", platform_views.PlatformLogoutView.as_view()),

@@ -16,3 +16,6 @@ htmlcov/
 backend/staticfiles/
 backend/.env.*
 !backend/.env.example
+
+# Private local integration access
+.local-access.md

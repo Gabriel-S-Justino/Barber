@@ -9,3 +9,6 @@ select = ["E4", "E7", "E9", "F", "I", "B"]
 [tool.ruff.lint.per-file-ignores]
 "config/test_settings.py" = ["F403", "F405"]
 "manage.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core", "config"]

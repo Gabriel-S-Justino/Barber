@@ -1,6 +1,6 @@
 # Barber API — Django REST multi-tenant
 
-Backend para várias barbearias, com **schema PostgreSQL compartilhado, Row-Level Security (RLS), chaves estrangeiras compostas e escopo obrigatório na aplicação**. Python 3.12, Django 5.2 LTS e Django REST Framework. O Flutter existente ainda é demonstrativo: não usa esta API e suas credenciais públicas não são criadas no banco.
+Backend para várias barbearias, com **schema PostgreSQL compartilhado, Row-Level Security (RLS), chaves estrangeiras compostas e escopo obrigatório na aplicação**. Python 3.12, Django 5.2 LTS e Django REST Framework. O Flutter agora usa esta API. As credenciais públicas antigas da demonstração não são criadas no banco. Veja [integração e console Python](../docs/integration.md).
 
 A arquitetura e suas decisões estão em [docs/backend.md](../docs/backend.md).
 
@@ -69,6 +69,10 @@ Content-Type: application/json
 ```
 
 Para uma identidade nova, define a senha (mínimo 12 caracteres e validadores Django). Para uma já existente, precisa informar **sua senha atual**; um admin de barbearia não pode redefinir a senha global de alguém. A aceitação cria/reativa o vínculo e, para funcionário, seu profissional. Não existe cadastro público sem convite nem endpoint para funcionário promover seu próprio papel.
+
+## Console Python
+
+Acesse `/admin/` com um superadmin. O console permite gestão global de atividade/metadata e consulta de dados da unidade após seleção temporária com motivo. Reutiliza a autorização/revogação da API e mantém a agenda em consulta para não contornar as regras transacionais. Migre, atualize grants e execute `collectstatic` antes de servir por Gunicorn. [Detalhes](../docs/integration.md).
 
 ## Endpoints
 

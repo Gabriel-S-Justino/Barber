@@ -33,7 +33,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este membership.
+        description: Um string UUID que identifica este acesso da equipe.
         required: true
       tags:
       - accounts
@@ -55,7 +55,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este membership.
+        description: Um string UUID que identifica este acesso da equipe.
         required: true
       tags:
       - accounts
@@ -119,7 +119,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este calendar entry.
+        description: Um string UUID que identifica este agendamento ou bloqueio.
         required: true
       tags:
       - appointments
@@ -141,7 +141,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este calendar entry.
+        description: Um string UUID que identifica este agendamento ou bloqueio.
         required: true
       tags:
       - appointments
@@ -169,7 +169,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este calendar entry.
+        description: Um string UUID que identifica este agendamento ou bloqueio.
         required: true
       tags:
       - appointments
@@ -408,7 +408,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este customer.
+        description: Um string UUID que identifica este cliente.
         required: true
       tags:
       - customers
@@ -429,7 +429,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este customer.
+        description: Um string UUID que identifica este cliente.
         required: true
       tags:
       - customers
@@ -597,7 +597,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este tenant.
+        description: Um string UUID que identifica este barbearia.
         required: true
       tags:
       - platform
@@ -618,7 +618,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este tenant.
+        description: Um string UUID que identifica este barbearia.
         required: true
       tags:
       - platform
@@ -645,7 +645,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este tenant.
+        description: Um string UUID que identifica este barbearia.
         required: true
       tags:
       - platform
@@ -673,7 +673,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este tenant.
+        description: Um string UUID que identifica este barbearia.
         required: true
       tags:
       - platform
@@ -695,7 +695,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este tenant.
+        description: Um string UUID que identifica este barbearia.
         required: true
       tags:
       - platform
@@ -737,7 +737,7 @@ paths:
         name: id
         schema:
           type: integer
-        description: Um valor inteiro único que identifica este user.
+        description: Um valor inteiro único que identifica este usuário.
         required: true
       tags:
       - platform
@@ -758,7 +758,7 @@ paths:
         name: id
         schema:
           type: integer
-        description: Um valor inteiro único que identifica este user.
+        description: Um valor inteiro único que identifica este usuário.
         required: true
       tags:
       - platform
@@ -779,7 +779,7 @@ paths:
         name: id
         schema:
           type: integer
-        description: Um valor inteiro único que identifica este user.
+        description: Um valor inteiro único que identifica este usuário.
         required: true
       tags:
       - platform
@@ -822,7 +822,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este professional.
+        description: Um string UUID que identifica este profissional.
         required: true
       tags:
       - professionals
@@ -843,7 +843,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este professional.
+        description: Um string UUID que identifica este profissional.
         required: true
       tags:
       - professionals
@@ -870,7 +870,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este professional.
+        description: Um string UUID que identifica este profissional.
         required: true
       tags:
       - professionals
@@ -897,7 +897,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este professional.
+        description: Um string UUID que identifica este profissional.
         required: true
       tags:
       - professionals
@@ -1000,7 +1000,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este service.
+        description: Um string UUID que identifica este serviço.
         required: true
       tags:
       - services
@@ -1021,7 +1021,7 @@ paths:
         schema:
           type: string
           format: uuid
-        description: Um string UUID que identifica este service.
+        description: Um string UUID que identifica este serviço.
         required: true
       tags:
       - services
@@ -1128,6 +1128,7 @@ components:
           readOnly: true
         name:
           type: string
+          title: Nome
           maxLength: 80
         phone:
           type: string
@@ -1176,22 +1177,27 @@ components:
         service_name:
           type: string
           readOnly: true
+          title: Nome
         duration_minutes:
           type: integer
           readOnly: true
+          title: Duração (min)
         price:
           type: string
           format: decimal
           pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
           readOnly: true
+          title: Preço
         starts_at:
           type: string
           format: date-time
           readOnly: true
+          title: Início
         ends_at:
           type: string
           format: date-time
           readOnly: true
+          title: Fim
         source:
           allOf:
           - $ref: '#/components/schemas/SourceEnum'
@@ -1379,11 +1385,13 @@ components:
           readOnly: true
         name:
           type: string
+          title: Nome
           maxLength: 80
         role:
           $ref: '#/components/schemas/RoleEnum'
         active:
           type: boolean
+          title: Ativo
         professional_id:
           type: string
           format: uuid
@@ -1623,6 +1631,7 @@ components:
         name:
           type: string
           minLength: 1
+          title: Nome
           maxLength: 80
         phone:
           type: string
@@ -1635,6 +1644,7 @@ components:
         name:
           type: string
           minLength: 1
+          title: Nome
           maxLength: 120
         time_zone:
           type: string
@@ -1646,12 +1656,15 @@ components:
         name:
           type: string
           minLength: 1
+          title: Nome
           maxLength: 80
         specialty:
           type: string
+          title: Especialidade
           maxLength: 120
         active:
           type: boolean
+          title: Ativo
         services:
           type: array
           items:
@@ -1663,23 +1676,28 @@ components:
         name:
           type: string
           minLength: 1
+          title: Nome
           maxLength: 80
         duration_minutes:
           type: integer
           maximum: 480
           minimum: 15
+          title: Duração (min)
         price:
           type: string
           format: decimal
           pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          title: Preço
         active:
           type: boolean
+          title: Ativo
     PatchedTenantRequest:
       type: object
       properties:
         name:
           type: string
           minLength: 1
+          title: Nome
           maxLength: 120
         time_zone:
           type: string
@@ -1743,6 +1761,7 @@ components:
           pattern: ^[-a-zA-Z0-9_]+$
         name:
           type: string
+          title: Nome
           maxLength: 120
         time_zone:
           type: string
@@ -1750,6 +1769,7 @@ components:
         active:
           type: boolean
           readOnly: true
+          title: Ativo
       required:
       - active
       - id
@@ -1766,6 +1786,7 @@ components:
         name:
           type: string
           minLength: 1
+          title: Nome
           maxLength: 120
         time_zone:
           type: string
@@ -1853,12 +1874,15 @@ components:
           readOnly: true
         name:
           type: string
+          title: Nome
           maxLength: 80
         specialty:
           type: string
+          title: Especialidade
           maxLength: 120
         active:
           type: boolean
+          title: Ativo
         services:
           type: array
           items:
@@ -1879,12 +1903,15 @@ components:
         name:
           type: string
           minLength: 1
+          title: Nome
           maxLength: 80
         specialty:
           type: string
+          title: Especialidade
           maxLength: 120
         active:
           type: boolean
+          title: Ativo
         services:
           type: array
           items:
@@ -1909,17 +1936,21 @@ components:
           readOnly: true
         name:
           type: string
+          title: Nome
           maxLength: 80
         duration_minutes:
           type: integer
           maximum: 480
           minimum: 15
+          title: Duração (min)
         price:
           type: string
           format: decimal
           pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          title: Preço
         active:
           type: boolean
+          title: Ativo
       required:
       - duration_minutes
       - id
@@ -1931,17 +1962,21 @@ components:
         name:
           type: string
           minLength: 1
+          title: Nome
           maxLength: 80
         duration_minutes:
           type: integer
           maximum: 480
           minimum: 15
+          title: Duração (min)
         price:
           type: string
           format: decimal
           pattern: ^-?\d{0,7}(?:\.\d{0,2})?$
+          title: Preço
         active:
           type: boolean
+          title: Ativo
       required:
       - duration_minutes
       - name
@@ -1984,6 +2019,7 @@ components:
           pattern: ^[-a-zA-Z0-9_]+$
         name:
           type: string
+          title: Nome
           maxLength: 120
         time_zone:
           type: string

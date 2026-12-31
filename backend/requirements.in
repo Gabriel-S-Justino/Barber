@@ -7,3 +7,4 @@ drf-spectacular>=0.29,<0.30
 gunicorn>=25.3,<26
 requests>=2.34.2,<3
 redis>=7.4,<8
+whitenoise>=6.12,<7

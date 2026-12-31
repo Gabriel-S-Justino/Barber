@@ -14,7 +14,7 @@ Validação desta entrega no workspace Cloud:
 
 O workspace esgotou espaço ao iniciar múltiplos containers de QA juntos; a instalação foi verificada em etapas e apenas artefatos temporários desta tarefa foram removidos. Isso não alterou os requisitos da aplicação nem removeu dados do projeto. O ambiente de QA é local, com `DEBUG=true`; não é uma implantação de produção.
 
-Não foram homologados: Meta/número real, envio de mensagens reais, TLS/infraestrutura de produção, restore de backups, carga ou integração Flutter. Consulte os requisitos e riscos em [arquitetura e operação](../docs/backend.md).
+Não foram homologados: Meta/número real, envio de mensagens reais, TLS/infraestrutura de produção, restore de backups, carga ou dispositivos móveis reais. Consulte os requisitos e riscos em [arquitetura e operação](../docs/backend.md).
 
 ## Validação do cargo superadmin
 
@@ -23,3 +23,15 @@ Não foram homologados: Meta/número real, envio de mensagens reais, TLS/infraes
 - Teste em conexões concorrentes confirma que dois superadmins não conseguem desativar um ao outro e deixar a plataforma sem conta administrativa ativa.
 - Migração 0004, grants de auditoria global e OpenAPI verificados; não foram criadas contas privilegiadas reais nem usadas credenciais padrão para disponibilizar esse cargo.
 - O painel Flutter continua demonstrativo; esta validação cobre o backend e a API. Veja [Superadmin](../docs/superadmin.md).
+
+## Integração Flutter e Django Admin
+
+- **127 testes backend aprovados**, com **93% de cobertura de instruções em `core`**, incluindo cookies, CSRF, seleção de tenant no Admin, RLS sob papel runtime e revogação após desativar/reativar ou remover/reconceder privilégio.
+- **44 testes Flutter aprovados** (34 de regressão do protótipo isolado e 10 do fluxo real/cliente HTTP): login/role do servidor, dados da agenda, sessão em memória, tema, 401/delegação, paginação segura, rejeição de origem HTTP externa, confirmação idempotente após perda de resposta e fechamento de formulários após expiração.
+- `flutter analyze --no-fatal-infos`: nenhum erro/aviso, mantendo apenas 21 informes de descontinuação de `material.dart` deste SDK. Build web sem CDN concluído.
+- Teste de navegador com PostgreSQL e API reais: login, disponibilidade, criação, transferência persistida, cancelamento, tema, tela de 320px, superadmin, delegação e Django Admin com seleção/consulta aprovados sem `pageerror`. Os dados usados são fictícios e exclusivos do workspace.
+- Dependências Python atualizadas com hashes para servir o console; `pip-audit` não identificou vulnerabilidades conhecidas na consulta desta entrega.
+- Credenciais locais ficam em `.local-access.md`, ignorado pelo Git. Não há conta/senha automática no produto. A prévia integrada usa papel sem SUPERUSER/BYPASSRLS e lê segredos de arquivo local não versionado.
+- Migração 0005 revoga cookies/tokens pela versão de autenticação; 0006 altera apenas metadados/nomes apresentados no console. Os templates são servidos por WhiteNoise/arquivos coletados.
+
+Homologação Meta real, TLS e infraestrutura de produção, testes de carga/restore e builds em Android/iOS reais continuam fora da evidência desta validação local.

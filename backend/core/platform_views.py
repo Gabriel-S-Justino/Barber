@@ -13,7 +13,6 @@ from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import (
     AuthenticationFailed,
-    PermissionDenied,
     Throttled,
     ValidationError,
 )
@@ -40,16 +39,10 @@ from .platform_auth import (
     platform_authorized,
     session_valid,
 )
-from .scheduling import advisory_lock
+from .platform_services import platform_audit, set_tenant_active, set_user_active
 from .serializers import PasswordSerializer
 from .tenancy import tenant_scope
 from .views import valid
-
-
-def platform_audit(actor, action, obj, *, tenant=None, **changes):
-    PlatformAuditEvent.objects.create(
-        actor=actor, tenant=tenant, action=action, object_id=str(obj.pk), changes=changes
-    )
 
 
 class PlatformLoginView(APIView):
@@ -171,22 +164,7 @@ class PlatformTenantViewSet(
             )
 
     def _set_active(self, active):
-        with transaction.atomic():
-            tenant = Tenant.objects.select_for_update().get(pk=self.get_object().pk)
-            before = tenant.active
-            tenant.active = active
-            tenant.save(update_fields=["active"])
-            if not active:
-                AccessToken.objects.filter(tenant=tenant).delete()
-                PlatformTenantAccess.objects.filter(tenant=tenant).delete()
-            platform_audit(
-                self.request.user,
-                "tenant.activated" if active else "tenant.suspended",
-                tenant,
-                tenant=tenant,
-                before=before,
-                after=active,
-            )
+        tenant = set_tenant_active(self.request.user, self.get_object().pk, active)
         return Response(self.get_serializer(tenant).data)
 
     @extend_schema(request=None, responses=s.PlatformTenantSerializer)
@@ -242,27 +220,7 @@ class PlatformUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, Plat
     serializer_class = s.PlatformUserSerializer
 
     def _set_active(self, active):
-        with transaction.atomic():
-            advisory_lock("platform-user-administration")
-            actor = User.objects.get(pk=self.request.user.pk)
-            if not platform_authorized(actor):
-                raise PermissionDenied()
-            user = User.objects.select_for_update().get(pk=self.get_object().pk)
-            if not active and user.pk == actor.pk:
-                raise ValidationError("Não é permitido desativar a própria conta de superadmin.")
-            before = user.is_active
-            user.is_active = active
-            user.save(update_fields=["is_active"])
-            if not active:
-                AccessToken.objects.filter(user=user).delete()
-                PlatformSession.objects.filter(user=user).delete()
-            platform_audit(
-                actor,
-                "user.activated" if active else "user.deactivated",
-                user,
-                before=before,
-                after=active,
-            )
+        user = set_user_active(self.request.user, self.get_object().pk, active)
         return Response(self.get_serializer(user).data)
 
     @extend_schema(request=None, responses=s.PlatformUserSerializer)

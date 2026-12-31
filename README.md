@@ -1,40 +1,24 @@
-# Barber — Flutter e Django REST multi-tenant
+# Barber — Flutter + Django REST multi-tenant
 
-Aplicação de gestão de barbearias, com agenda interna e atendimento do cliente pelo WhatsApp.
+Aplicação de gestão de barbearias com **Flutter conectado à API Python e PostgreSQL**, além de console Django Admin.
 
-## Backend
+- Equipe: login por barbearia, agenda real, disponibilidade, confirmação, cancelamento, transferência e bloqueios.
+- Admin da unidade: catálogo, equipe/expedientes, clientes, convites, acessos, resumo e auditoria.
+- Superadmin: unidades, usuários, auditoria global e acesso temporário auditado a uma barbearia.
+- Console Python em `/admin/`: exclusivo de superadmins, seleção temporária de unidade e consulta protegida por RLS.
+- Temas claro/escuro em preto, branco e dourado, logos transparentes e componentes em português.
+- Tokens Flutter em memória, sem senha padrão no backend; PostgreSQL com constraints e Row-Level Security.
 
-[`backend/`](backend/README.md) contém a API Python/Django REST com PostgreSQL:
-
-- Multi-tenancy desde o modelo: barbearias isoladas por contexto obrigatório, Row-Level Security e FKs compostas.
-- Superadmin global para unidades, usuários e auditoria, com delegação temporária auditada; [documentação](docs/superadmin.md).
-- Identidade global e vínculos por barbearia: a mesma pessoa pode ter papéis diferentes em cada unidade.
-- Login com tokens revogáveis, senha Argon2, proteção contra tentativas excessivas, convites e autorização no servidor.
-- Serviços, profissionais, habilitações, expediente, pausas, bloqueios, clientes, reservas e relatórios locais.
-- Idempotência, proteção de banco contra sobreposição e transferências entre funcionários auditadas.
-- Webhook oficial assinado, conversa persistente e outbox/credenciais separadas por tenant.
-- Docker com credenciais de migração/runtime distintas, testes PostgreSQL e CI de segurança.
-
-[Executar e consultar a API](backend/README.md) · [Arquitetura, decisões, segurança e implantação](docs/backend.md) · [OpenAPI](backend/openapi.yaml)
-
-**Integração pendente:** o Flutter atual ainda usa o protótipo local abaixo. Criar o backend não substitui suas contas/agenda demonstrativas. WhatsApp real exige configuração e homologação da conta Meta; os testes não enviam mensagens reais.
-
-## Frontend Flutter demonstrativo
-
-Painel responsivo para gestão e profissionais, com temas claro/escuro em preto, branco e dourado, logos transparentes e preferência de tema salva no dispositivo. [Identidade visual](docs/visual-identity.md).
-
-A demonstração permite login, filtrar agenda por dia/profissional, criar/cancelar reservas, simular atendimento de WhatsApp e transferir reservas como admin. Funcionários só operam a própria agenda no protótipo. As regras locais são úteis para UX e testes; a API é a autoridade para dados reais.
-
-Contas públicas de demonstração: `admin@barbearia.app` (alias `demo@barbearia.app`), `rafael@barbearia.app`, `lucas@barbearia.app`, `andre@barbearia.app`. Senha de todas: `demo1234`. **Essas contas não são provisionadas no backend.**
-
-A agenda demonstrativa é perdida ao sair/recarregar. Serviços, equipe e expediente são exemplos; não há sincronização com banco/WhatsApp/Google Calendar no Flutter. Não inserir dados reais nesse modo.
+[Integração e execução](docs/integration.md) · [Backend/API](backend/README.md) · [Arquitetura e segurança](docs/backend.md) · [Superadmin](docs/superadmin.md) · [OpenAPI](backend/openapi.yaml)
 
 ```bash
 flutter pub get
-flutter run -d chrome
-flutter analyze
 flutter test
 flutter build web --no-web-resources-cdn
 ```
 
-Neste workspace, o SDK está em `/workspace/tools/flutter` e o cache em `/workspace/tools/pub-cache`. Validação anterior do frontend: Flutter 3.50.4 / Dart 3.14.4. Android/iOS têm projetos gerados, ainda sem validação em dispositivo. `lib/domain/scheduling.dart` concentra as regras demonstrativas; `lib/domain/access.dart` aplica permissões locais; o backend deverá substituir esse armazenamento/autenticação conforme o guia de integração.
+O build web usa `/api/v1/` na mesma origem. Para API externa ou mobile, configure `--dart-define=API_BASE_URL=https://api.seu-dominio.com/api/v1/`. Veja o guia para desenvolvimento local e implantação com TLS.
+
+A antiga demonstração em memória foi isolada em `lib/demo/` para regressão; não é a entrada do aplicativo nem autenticação alternativa. As contas públicas antigas não funcionam na API. A conexão real com o número WhatsApp depende das credenciais/homologação da Meta.
+
+Neste Cloud, o SDK Flutter fica em `/workspace/tools/flutter`, com `PUB_CACHE=/workspace/tools/pub-cache`. Android/iOS ainda exigem homologação em dispositivos reais. A versão de Flutter usada no workspace sinaliza a futura migração de `material.dart` para `material_ui`; a análise atual mantém esses avisos informativos, sem suprimir erros/avisos de compilação.

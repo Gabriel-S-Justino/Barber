@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:barbearia/main.dart';
+import 'package:barbearia/demo/demo_app.dart';
 import 'package:barbearia/ui/barber_logo.dart';
 
 void main() {
@@ -11,7 +11,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const BarberApp());
+      await tester.pumpWidget(const DemoBarberApp());
       await tester.ensureVisible(find.text('Preencher dados de teste'));
       await tester.tap(find.text('Preencher dados de teste'));
       await tester.ensureVisible(find.text('Entrar na demonstração'));
@@ -44,7 +44,7 @@ void main() {
   testWidgets(
       'login validates fields, rejects other credentials and toggles visibility',
       (tester) async {
-    await tester.pumpWidget(const BarberApp());
+    await tester.pumpWidget(const DemoBarberApp());
     final submit = find.text('Entrar na demonstração');
     Future<void> submitLogin() async {
       await tester.ensureVisible(submit);
@@ -92,7 +92,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const BarberApp());
+    await tester.pumpWidget(const DemoBarberApp());
     expect(find.byType(BarberLogo), findsOneWidget);
     expect(tester.getRect(find.byType(BarberLogo)).left,
         tester.getRect(find.byKey(const Key('login-email'))).left);
@@ -106,7 +106,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const BarberApp());
+    await tester.pumpWidget(const DemoBarberApp());
     await tester.ensureVisible(find.text('Testar como funcionário'));
     await tester.tap(find.text('Testar como funcionário'));
     await tester.ensureVisible(find.text('Entrar na demonstração'));
@@ -133,7 +133,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const BarberApp());
+    await tester.pumpWidget(const DemoBarberApp());
     final loginScheme =
         Theme.of(tester.element(find.byKey(const Key('login-email'))))
             .colorScheme;

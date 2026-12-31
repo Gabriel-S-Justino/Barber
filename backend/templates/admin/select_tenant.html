@@ -1,0 +1,2 @@
+{% extends "admin/base_site.html" %}
+{% block content %}<div class="module aligned"><p>A consulta é temporária (15 minutos) e será registrada na auditoria.</p><form method="post">{% csrf_token %}{{ form.as_p }}<div class="submit-row"><input type="submit" value="Selecionar" class="default"></div></form></div>{% endblock %}

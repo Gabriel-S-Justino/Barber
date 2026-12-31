@@ -40,6 +40,14 @@ class Command(BaseCommand):
                 ).format(who)
             )
             cursor.execute(
+                sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON django_session TO {}").format(who)
+            )
+            cursor.execute(
+                sql.SQL(
+                    "GRANT SELECT, INSERT ON django_admin_log, django_content_type TO {}"
+                ).format(who)
+            )
+            cursor.execute(
                 sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {}").format(who)
             )
         self.stdout.write(

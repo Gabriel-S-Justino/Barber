@@ -7,9 +7,10 @@ from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateTimeRangeField, RangeOperators
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import F, Func, Q
 from django.db.models.functions import Lower
+from django.utils.crypto import salted_hmac
 
 from .tenancy import TenantModel, platform_delegated
 
@@ -29,6 +30,7 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
+    auth_version = models.PositiveIntegerField(default=0, editable=False)
     username = None
     email = models.EmailField(unique=True)
     USERNAME_FIELD = "email"
@@ -36,9 +38,42 @@ class User(AbstractUser):
     objects = UserManager()
 
     class Meta:
+        verbose_name = "usuário"
+        verbose_name_plural = "usuários"
         constraints = [
             models.UniqueConstraint(Lower("email"), name="unique_lower_email"),
         ]
+
+    def _get_session_auth_hash(self, secret=None):
+        # Standard Django primitive; version revokes cookies as well as API sessions.
+        return salted_hmac(
+            "core.User.get_session_auth_hash",
+            f"{self.password}:{self.auth_version}",
+            secret=secret,
+            algorithm="sha256",
+        ).hexdigest()
+
+    def save(self, *args, **kwargs):
+        if self.pk is None:
+            return super().save(*args, **kwargs)
+        with transaction.atomic():
+            previous = (
+                type(self)
+                .objects.select_for_update()
+                .filter(pk=self.pk)
+                .values("is_active", "is_staff", "is_superuser", "auth_version")
+                .first()
+            )
+            if previous:
+                fields = kwargs.get("update_fields")
+                security_fields = {"is_active", "is_staff", "is_superuser"}
+                if fields is not None:
+                    security_fields &= set(fields)
+                changed = any(previous[field] != getattr(self, field) for field in security_fields)
+                self.auth_version = previous["auth_version"] + int(changed)
+                if changed and fields is not None:
+                    kwargs["update_fields"] = set(fields) | {"auth_version"}
+            return super().save(*args, **kwargs)
 
     @property
     def platform_role(self):
@@ -73,13 +108,16 @@ def validate_time_zone(value):
 
 
 class Tenant(models.Model):
+    def __str__(self):
+        return self.name
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     slug = models.SlugField(unique=True, max_length=63)
-    name = models.CharField(max_length=120)
+    name = models.CharField("Nome", max_length=120)
     time_zone = models.CharField(
         max_length=64, default="America/Sao_Paulo", validators=[validate_time_zone]
     )
-    active = models.BooleanField(default=True)
+    active = models.BooleanField("Ativo", default=True)
     whatsapp_phone_id = models.CharField(
         max_length=40, unique=True, null=True, blank=True, validators=[RegexValidator(r"^\d+$")]
     )
@@ -95,19 +133,28 @@ class Tenant(models.Model):
             for key in ["APP_SECRET", "VERIFY_TOKEN", "ACCESS_TOKEN"]
         }
 
+    class Meta:
+        verbose_name = "barbearia"
+        verbose_name_plural = "barbearias"
+
 
 class Membership(TenantModel):
+    def __str__(self):
+        return self.name
+
     class Role(models.TextChoices):
         ADMIN = "admin", "Admin"
         EMPLOYEE = "employee", "Funcionário"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="memberships")
-    name = models.CharField(max_length=80)
+    name = models.CharField("Nome", max_length=80)
     role = models.CharField(max_length=10, choices=Role)
-    active = models.BooleanField(default=True)
+    active = models.BooleanField("Ativo", default=True)
 
     class Meta:
+        verbose_name = "acesso da equipe"
+        verbose_name_plural = "acessos da equipe"
         ordering = ["name", "id"]
         constraints = [
             models.UniqueConstraint(fields=["tenant", "user"], name="unique_tenant_member"),
@@ -121,7 +168,7 @@ class Invitation(TenantModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     digest = models.CharField(max_length=64, unique=True)
     email = models.EmailField()
-    name = models.CharField(max_length=80)
+    name = models.CharField("Nome", max_length=80)
     role = models.CharField(max_length=10, choices=Membership.Role)
     expires_at = models.DateTimeField()
     accepted_at = models.DateTimeField(null=True)
@@ -147,15 +194,22 @@ class LoginWindow(models.Model):
 
 
 class Service(TenantModel):
+    def __str__(self):
+        return self.name
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    name = models.CharField(max_length=80)
+    name = models.CharField("Nome", max_length=80)
     duration_minutes = models.PositiveSmallIntegerField(
-        validators=[MinValueValidator(15), MaxValueValidator(480)]
+        "Duração (min)", validators=[MinValueValidator(15), MaxValueValidator(480)]
     )
-    price = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
-    active = models.BooleanField(default=True)
+    price = models.DecimalField(
+        "Preço", max_digits=9, decimal_places=2, validators=[MinValueValidator(0)]
+    )
+    active = models.BooleanField("Ativo", default=True)
 
     class Meta:
+        verbose_name = "serviço"
+        verbose_name_plural = "serviços"
         ordering = ["name", "id"]
         constraints = [
             models.CheckConstraint(condition=Q(price__gte=0), name="nonnegative_service_price"),
@@ -167,13 +221,16 @@ class Service(TenantModel):
 
 
 class Professional(TenantModel):
+    def __str__(self):
+        return self.name
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     membership = models.OneToOneField(
         Membership, on_delete=models.PROTECT, related_name="professional"
     )
-    name = models.CharField(max_length=80)
-    specialty = models.CharField(max_length=120, blank=True)
-    active = models.BooleanField(default=True)
+    name = models.CharField("Nome", max_length=80)
+    specialty = models.CharField("Especialidade", max_length=120, blank=True)
+    active = models.BooleanField("Ativo", default=True)
     services = models.ManyToManyField(
         Service, through="ProfessionalService", related_name="professionals", blank=True
     )
@@ -183,6 +240,8 @@ class Professional(TenantModel):
         return self.membership.user
 
     class Meta:
+        verbose_name = "profissional"
+        verbose_name_plural = "profissionais"
         ordering = ["name", "id"]
 
 
@@ -192,12 +251,17 @@ phone_validator = RegexValidator(
 
 
 class Customer(TenantModel):
+    def __str__(self):
+        return self.name
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    name = models.CharField(max_length=80)
+    name = models.CharField("Nome", max_length=80)
     phone = models.CharField(max_length=16, validators=[phone_validator])
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = "cliente"
+        verbose_name_plural = "clientes"
         constraints = [
             models.UniqueConstraint(fields=["tenant", "phone"], name="unique_tenant_customer_phone")
         ]
@@ -225,6 +289,8 @@ class WorkingHour(TenantModel):
     closes_at = models.TimeField()
 
     class Meta:
+        verbose_name = "expediente"
+        verbose_name_plural = "expedientes"
         ordering = ["weekday", "opens_at", "id"]
         constraints = [
             models.CheckConstraint(condition=Q(weekday__lte=6), name="valid_weekday"),
@@ -256,11 +322,11 @@ class CalendarEntry(TenantModel):
     service = models.ForeignKey(Service, on_delete=models.PROTECT, null=True, blank=True)
     kind = models.CharField(max_length=10, choices=Kind, default=Kind.BOOKING)
     status = models.CharField(max_length=12, choices=Status, default=Status.CONFIRMED)
-    starts_at = models.DateTimeField()
-    ends_at = models.DateTimeField()
-    price = models.DecimalField(max_digits=9, decimal_places=2, default=0)
-    duration_minutes = models.PositiveSmallIntegerField(default=0)
-    service_name = models.CharField(max_length=80, blank=True)
+    starts_at = models.DateTimeField("Início")
+    ends_at = models.DateTimeField("Fim")
+    price = models.DecimalField("Preço", max_digits=9, decimal_places=2, default=0)
+    duration_minutes = models.PositiveSmallIntegerField("Duração (min)", default=0)
+    service_name = models.CharField("Nome", max_length=80, blank=True)
     reason = models.CharField(max_length=200, blank=True)
     source = models.CharField(
         max_length=12,
@@ -274,6 +340,8 @@ class CalendarEntry(TenantModel):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        verbose_name = "agendamento ou bloqueio"
+        verbose_name_plural = "agenda"
         ordering = ["starts_at", "id"]
         indexes = [
             models.Index(fields=["tenant", "professional", "starts_at"]),
@@ -347,6 +415,8 @@ class AuditEvent(TenantModel):
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
+        verbose_name = "evento da unidade"
+        verbose_name_plural = "auditoria da unidade"
         ordering = ["-created_at", "-id"]
 
 
@@ -420,4 +490,6 @@ class PlatformAuditEvent(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
+        verbose_name = "evento global"
+        verbose_name_plural = "auditoria global"
         ordering = ["-created_at", "-id"]

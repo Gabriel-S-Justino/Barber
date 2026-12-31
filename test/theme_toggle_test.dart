@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:barbearia/main.dart';
+import 'package:barbearia/demo/demo_app.dart';
 import 'package:barbearia/ui/barber_logo.dart';
 
 void main() {
@@ -15,7 +15,7 @@ void main() {
 
   testWidgets('login toggle swaps theme and logo without clearing fields',
       (tester) async {
-    await tester.pumpWidget(const BarberApp());
+    await tester.pumpWidget(const DemoBarberApp());
     await tester.pumpAndSettle();
     expect(logoAsset(tester), 'assets/branding/logo-dark-transparent.png');
     await tester.enterText(
@@ -44,16 +44,16 @@ void main() {
   testWidgets('saved theme restores on app restart and updates the preference',
       (tester) async {
     SharedPreferences.setMockInitialValues(
-        {BarberApp.themePreferenceKey: false});
+        {DemoBarberApp.themePreferenceKey: false});
     final preferences = await SharedPreferences.getInstance();
-    await tester.pumpWidget(BarberApp(preferences: preferences));
+    await tester.pumpWidget(DemoBarberApp(preferences: preferences));
     await tester.pumpAndSettle();
     expect(logoAsset(tester), 'assets/branding/logo-light-transparent.png');
     await tester.tap(find.byTooltip('Ativar tema escuro'));
     await tester.pumpAndSettle();
-    expect(preferences.getBool(BarberApp.themePreferenceKey), true);
+    expect(preferences.getBool(DemoBarberApp.themePreferenceKey), true);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(BarberApp(preferences: preferences));
+    await tester.pumpWidget(DemoBarberApp(preferences: preferences));
     await tester.pumpAndSettle();
     expect(logoAsset(tester), 'assets/branding/logo-dark-transparent.png');
   });
@@ -65,7 +65,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const BarberApp());
+    await tester.pumpWidget(const DemoBarberApp());
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Preencher dados de teste'));
     await tester.tap(find.text('Preencher dados de teste'));

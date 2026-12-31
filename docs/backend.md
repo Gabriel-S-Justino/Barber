@@ -116,7 +116,7 @@ Mensagens de texto são limitadas à janela de atendimento, com corte conservado
 2. DBA/migrador instala `btree_gist` e migrações. Runtime não é proprietário, não tem SUPERUSER, BYPASSRLS, CREATEDB, CREATEROLE ou DDL. `grant_runtime` concede uso das tabelas/sequences a um papel já criado e remove UPDATE/DELETE da auditoria. O Compose separa automaticamente esses papéis no primeiro volume local.
 3. Produção usa `DJANGO_DEBUG=false`, hosts reais, CORS HTTPS e PostgreSQL `verify-full`. `TRUST_HTTPS_PROXY=true` somente quando um proxy confiável sobrescreve `X-Forwarded-Proto` e acesso direto ao backend é bloqueado. Configurar limite de corpo, conexões, taxa e tempos na borda.
 4. Executar migrações como etapa única de release e depois `python manage.py check --deploy --fail-level WARNING` **com a credencial runtime**. A API também rejeita execução com papel/políticas inadequados em produção. `/health/` é liveness; monitorar banco, Redis e outbox separadamente.
-5. `provision_tenant` é somente operacional. Superadmin não usa seu token global nos endpoints de tenant; solicitar delegação temporária com motivo, sem atribuir vínculo fictício. A API `/api/v1/platform/` permite administração por superadmin, com sessão separada, auditoria global e delegação temporária para dados de uma unidade. Não há cadastro público de barbearias nem painel Flutter conectado.
+5. `provision_tenant` é somente operacional. Superadmin não usa seu token global nos endpoints de tenant; solicitar delegação temporária com motivo, sem atribuir vínculo fictício. A API `/api/v1/platform/` permite administração por superadmin, com sessão separada, auditoria global e delegação temporária para dados de uma unidade. Não há cadastro público de barbearias; o painel Flutter e o Django Admin são autenticados.
 6. Iniciar Gunicorn e worker supervisionado. Monitorar 401/403/429/5xx, falhas por tenant, idade da outbox e `failed_at`. Logs não devem registrar Bearer, senhas, telefone ou corpo de mensagens. Rever também os logs do proxy/provedor.
 7. Rodar `cleanup_private_data` diariamente: sessões expiradas, buckets de login antigos, conversas após um dia, convites expirados após sete dias, IDs recebidos após 14 dias; apagar conteúdo/destinatário de outboxes concluídas/falhas após sete dias. Reservas e auditoria permanecem. A barreira de idade do webhook continua impedindo replay após expirar a deduplicação.
 8. Definir retenção, base legal, consentimento e atendimento LGPD **por tenant**. Não há deleção irrestrita de históricos via API. Exportação/anonimização exige processo autenticado e política aprovada; backups devem respeitar o ciclo de retenção.
@@ -130,7 +130,7 @@ Testes cobrem sessões, convites e senha global; isolamento de leituras/mutaçõ
 | Prioridade | Problema / trabalho restante | Impacto | Esforço | Recomendação |
 | --- | --- | --- | --- | --- |
 | Crítica | Implantação final ainda não homologada | Pode invalidar garantias de transporte/isolamento se usar credenciais erradas | Médio | Validar release com papel runtime, TLS, borda e restore |
-| Alta | Flutter continua local | Usuário ainda opera dados demonstrativos | Médio | Integrar cliente HTTP, sessão segura e estados 401/409 |
+| Alta | Homologação da integração nos ambientes finais | Requer dispositivos/rede reais | Médio | Validar Flutter e console com TLS e contas reais autorizadas |
 | Alta | Meta simulada | Fluxo real/número/templates ainda não comprovados | Médio | Homologar por tenant com sandbox/número autorizado |
 | Alta | Sem MFA/recuperação por email | Menor resistência a tomada/perda de conta | Médio | MFA de admin e recuperação com tokens curtos auditados |
 | Alta | LGPD/consentimento/retensão por negócio não aprovados | Processo de dados reais incompleto | Médio | Aprovar política e implementar exportação/anonimização |
@@ -143,13 +143,8 @@ Avaliação interna, limitada à evidência desta entrega: arquitetura **8/10** 
 
 Cinco próximos ganhos de qualidade com esforço contido: executar checks com papel runtime no release; criar alertas de outbox/abuso por tenant; automatizar a limpeza diária; manter lock/auditoria de dependências na CI; testar uma restauração antes de cadastrar clientes reais.
 
-## Integração com Flutter
+## Integração com Flutter e console Python
 
-1. Login precisa de slug da barbearia (digitado ou definido por configuração/link), email e senha. Substituir `DemoAuth` por login/me, exibindo `user.membership` e `/business/`.
-2. Em mobile, usar Keychain/Keystore por biblioteca mantida. Em web, preferir token em memória e novo login ao recarregar; não usar a preferência de tema para guardar credenciais.
-3. Substituir `Schedule` por HTTP. Não enviar `tenant_id`: ele vem da sessão. Reutilizar UUID por intenção após timeout; recarregar disponibilidade em 409 e limpar sessão em 401.
-4. Usar snapshots e fuso retornados pela API, sem tomar listas fixas/papel local como autoridade. Recarregar agenda ao retomar o app e após mutações. WebSocket não está implementado.
-5. Testar troca de unidade com novo login, papéis distintos, logout/revogação e rejeição de objetos da unidade anterior. Esta entrega mantém o protótipo Flutter sem alterações de fluxo.
+O fluxo principal está conectado à API; login por tenant, superadmin, convites, agenda, cadastros e auditoria usam dados reais. `lib/demo/` preserva apenas a regressão do protótipo. O console `/admin/` exige superadmin, CSRF, cookies seguros e seleção temporária de tenant; dados de agenda permanecem em consulta.
 
-
-A administração global é detalhada em [Superadmin](superadmin.md). A delegação não ativa BYPASSRLS: o contexto verificado continua limitado a um tenant; autor global é registrado separadamente do membership local.
+A migração `0005_user_auth_version` amplia a revogação para cookies Django: senha/flags de segurança alteradas invalidam acessos anteriores. Consulte [integração e operação](integration.md).

@@ -1,0 +1,5 @@
+:root {--primary:#805b10;--secondary:#111;--accent:#d7b566;--link-fg:#805b10;--link-selected-fg:#513700;--button-bg:#805b10;--button-hover-bg:#684707;--default-button-bg:#805b10;--default-button-hover-bg:#684707;--selected-row:#f1e6cd;--header-bg:#111;--header-color:#fff;--header-link-color:#e4c787;--breadcrumbs-bg:#242018;--breadcrumbs-fg:#fff;--font-family-primary:Roboto,system-ui,sans-serif}
+html[data-theme="dark"] {--primary:#d7b566;--link-fg:#e4c787;--link-selected-fg:#ffdfa0;--body-bg:#0d0d0d;--body-fg:#fafafa;--darkened-bg:#181818;--selected-bg:#302717;--selected-row:#302717;--button-bg:#805b10;--button-hover-bg:#9a701b}
+#header {padding:20px 30px;gap:16px}.tenant-link {display:inline-block;padding:10px 14px;border:1px solid #817765;border-radius:8px;margin:0 16px}#content {max-width:1600px}.module {border-radius:8px;overflow:hidden}input,select,textarea {border-radius:6px}.submit-row {border-radius:8px}
+
+#site-name img {vertical-align:middle;object-fit:contain;margin-right:8px}

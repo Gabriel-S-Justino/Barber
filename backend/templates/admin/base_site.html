@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{{ title }} | Barber Admin{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'core/admin.css' %}">{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'core/barber-logo.png' %}" alt="Logo da barbearia" width="40" height="40"> Barber · Administração</a></div>{% endblock %}
+{% block nav-global %}<a class="tenant-link" href="{% url 'admin:select_tenant' %}">{{ selected_tenant_name|default:"Selecionar barbearia" }}</a>{% endblock %}
+{% block content_title %}{{ block.super }}{% if not selected_tenant_name %}<p class="help">Selecione uma barbearia para consultar seus dados. Agendamentos e convites são gerenciados no <a href="/">painel da aplicação</a>.</p>{% endif %}{% endblock %}
