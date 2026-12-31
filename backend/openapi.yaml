@@ -467,6 +467,331 @@ paths:
               schema:
                 $ref: '#/components/schemas/InvitationResult'
           description: ''
+  /api/v1/platform/audit/:
+    get:
+      operationId: platform_audit_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPlatformAuditList'
+          description: ''
+  /api/v1/platform/auth/login/:
+    post:
+      operationId: platform_auth_login_create
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformLoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformToken'
+          description: ''
+  /api/v1/platform/auth/logout/:
+    post:
+      operationId: platform_auth_logout_create
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/platform/auth/me/:
+    get:
+      operationId: platform_auth_me_retrieve
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformUser'
+          description: ''
+  /api/v1/platform/auth/password/:
+    post:
+      operationId: platform_auth_password_create
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordRequest'
+        required: true
+      security:
+      - platformBearerAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/platform/tenants/:
+    get:
+      operationId: platform_tenants_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPlatformTenantList'
+          description: ''
+    post:
+      operationId: platform_tenants_create
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformTenantCreateRequest'
+        required: true
+      security:
+      - platformBearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformTenantCreated'
+          description: ''
+  /api/v1/platform/tenants/{id}/:
+    get:
+      operationId: platform_tenants_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este tenant.
+        required: true
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformTenant'
+          description: ''
+    patch:
+      operationId: platform_tenants_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este tenant.
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlatformTenantRequest'
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformTenant'
+          description: ''
+  /api/v1/platform/tenants/{id}/access/:
+    post:
+      operationId: platform_tenants_access_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este tenant.
+        required: true
+      tags:
+      - platform
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantAccessRequest'
+        required: true
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantAccessResult'
+          description: ''
+  /api/v1/platform/tenants/{id}/activate/:
+    post:
+      operationId: platform_tenants_activate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este tenant.
+        required: true
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformTenant'
+          description: ''
+  /api/v1/platform/tenants/{id}/suspend/:
+    post:
+      operationId: platform_tenants_suspend_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este tenant.
+        required: true
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformTenant'
+          description: ''
+  /api/v1/platform/users/:
+    get:
+      operationId: platform_users_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPlatformUserList'
+          description: ''
+  /api/v1/platform/users/{id}/:
+    get:
+      operationId: platform_users_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este user.
+        required: true
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformUser'
+          description: ''
+  /api/v1/platform/users/{id}/activate/:
+    post:
+      operationId: platform_users_activate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este user.
+        required: true
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformUser'
+          description: ''
+  /api/v1/platform/users/{id}/deactivate/:
+    post:
+      operationId: platform_users_deactivate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este user.
+        required: true
+      tags:
+      - platform
+      security:
+      - platformBearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformUser'
+          description: ''
   /api/v1/professionals/:
     get:
       operationId: professionals_list
@@ -1161,6 +1486,75 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Membership'
+    PaginatedPlatformAuditList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformAudit'
+    PaginatedPlatformTenantList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformTenant'
+    PaginatedPlatformUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformUser'
     PaginatedProfessionalList:
       type: object
       required:
@@ -1235,6 +1629,17 @@ components:
           minLength: 1
           pattern: ^\+[1-9]\d{7,14}$
           maxLength: 16
+    PatchedPlatformTenantRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        time_zone:
+          type: string
+          minLength: 1
+          maxLength: 64
     PatchedProfessionalRequest:
       type: object
       properties:
@@ -1280,6 +1685,165 @@ components:
           type: string
           minLength: 1
           maxLength: 64
+    PlatformAudit:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor:
+          type: integer
+        tenant:
+          type: string
+          format: uuid
+          nullable: true
+        action:
+          type: string
+          maxLength: 80
+        object_id:
+          type: string
+          maxLength: 80
+        changes: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor
+      - created_at
+      - id
+      - object_id
+    PlatformLoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+      required:
+      - email
+      - password
+    PlatformTenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 120
+        time_zone:
+          type: string
+          maxLength: 64
+        active:
+          type: boolean
+          readOnly: true
+      required:
+      - active
+      - id
+      - name
+      - slug
+    PlatformTenantCreateRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 63
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        time_zone:
+          type: string
+          minLength: 1
+          maxLength: 64
+        owner_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        owner_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - name
+      - owner_email
+      - owner_name
+      - slug
+    PlatformTenantCreated:
+      type: object
+      properties:
+        tenant:
+          $ref: '#/components/schemas/PlatformTenant'
+        invite_token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - invite_token
+      - tenant
+    PlatformToken:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/PlatformUser'
+      required:
+      - expires_at
+      - token
+      - user
+    PlatformUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          title: Primeiro nome
+          maxLength: 150
+        last_name:
+          type: string
+          title: Último nome
+          maxLength: 150
+        is_active:
+          type: boolean
+          title: Ativo
+          description: Indica que o usuário será tratado como ativo. Ao invés de excluir
+            contas de usuário, desmarque isso.
+        platform_role:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - email
+      - id
+      - platform_role
     Professional:
       type: object
       properties:
@@ -1428,6 +1992,29 @@ components:
       - id
       - name
       - slug
+    TenantAccessRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 10
+          maxLength: 300
+      required:
+      - reason
+    TenantAccessResult:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        tenant:
+          $ref: '#/components/schemas/PlatformTenant'
+      required:
+      - expires_at
+      - tenant
+      - token
     Token:
       type: object
       properties:
@@ -1464,12 +2051,25 @@ components:
           allOf:
           - $ref: '#/components/schemas/Membership'
           readOnly: true
+        platform_role:
+          type: string
+          readOnly: true
+          nullable: true
+        access_role:
+          type: string
+          readOnly: true
       required:
+      - access_role
       - email
       - id
       - membership
+      - platform_role
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: opaque
+    platformBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque-platform

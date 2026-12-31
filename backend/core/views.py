@@ -29,6 +29,7 @@ from .models import (
     Customer,
     Invitation,
     Membership,
+    PlatformSession,
     Professional,
     Service,
     Tenant,
@@ -45,7 +46,7 @@ from .scheduling import (
     set_hours,
     transition,
 )
-from .tenancy import activate, current_tenant
+from .tenancy import activate, current_tenant, platform_delegated
 
 
 class AdminOnly(BasePermission):
@@ -140,6 +141,7 @@ class PasswordView(APIView):
             user.set_password(data["new_password"])
             user.save(update_fields=["password"])
             AccessToken.objects.filter(user=user).delete()
+            PlatformSession.objects.filter(user=user).delete()
             audit(user, "auth.password_changed", user)
         return Response(status=204)
 
@@ -158,7 +160,12 @@ class AccountViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
     def deactivate(self, request, pk=None):
         with transaction.atomic():
             advisory_lock(f"account-administration:{current_tenant().pk}")
-            if not Membership.objects.filter(user=request.user, active=True, role="admin").exists():
+            if (
+                not platform_delegated(request.user)
+                and not Membership.objects.filter(
+                    user=request.user, active=True, role="admin"
+                ).exists()
+            ):
                 raise PermissionDenied()
             member = Membership.objects.select_for_update().get(pk=self.get_object().pk)
             if member.user_id == request.user.pk:

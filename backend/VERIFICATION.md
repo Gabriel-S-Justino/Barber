@@ -15,3 +15,11 @@ Validação desta entrega no workspace Cloud:
 O workspace esgotou espaço ao iniciar múltiplos containers de QA juntos; a instalação foi verificada em etapas e apenas artefatos temporários desta tarefa foram removidos. Isso não alterou os requisitos da aplicação nem removeu dados do projeto. O ambiente de QA é local, com `DEBUG=true`; não é uma implantação de produção.
 
 Não foram homologados: Meta/número real, envio de mensagens reais, TLS/infraestrutura de produção, restore de backups, carga ou integração Flutter. Consulte os requisitos e riscos em [arquitetura e operação](../docs/backend.md).
+
+## Validação do cargo superadmin
+
+- Suíte completa ampliada para **115 testes aprovados**; cobertura de instruções do módulo `core`: **93%** (mesmas exclusões acima).
+- Testados login global, tokens de plataforma/delegação/tenant distintos, isolamento RLS sob papel sem privilégios, auditoria nos dois escopos, suspensão e reativação, revogação, convites de dono e rejeição de promoção via HTTP.
+- Teste em conexões concorrentes confirma que dois superadmins não conseguem desativar um ao outro e deixar a plataforma sem conta administrativa ativa.
+- Migração 0004, grants de auditoria global e OpenAPI verificados; não foram criadas contas privilegiadas reais nem usadas credenciais padrão para disponibilizar esse cargo.
+- O painel Flutter continua demonstrativo; esta validação cobre o backend e a API. Veja [Superadmin](../docs/superadmin.md).

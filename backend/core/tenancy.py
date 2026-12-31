@@ -9,6 +9,7 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
 _current = ContextVar("barber_tenant", default=None)
+_platform_actor = ContextVar("platform_actor", default=None)
 
 
 def current_tenant():
@@ -23,8 +24,19 @@ def current_tenant_id():
     return tenant.pk if tenant else None
 
 
-def activate(tenant):
+def platform_delegated(user):
+    return bool(
+        _current.get() is not None
+        and _platform_actor.get() == user.pk
+        and user.is_active
+        and user.is_superuser
+        and user.is_staff
+    )
+
+
+def activate(tenant, *, platform_actor_id=None):
     _current.set(tenant)
+    _platform_actor.set(platform_actor_id if tenant else None)
     timezone.activate(ZoneInfo(tenant.time_zone) if tenant else timezone.get_default_timezone())
     if connection.in_atomic_block and not connection.needs_rollback:
         with connection.cursor() as cursor:
@@ -36,12 +48,13 @@ def activate(tenant):
 @contextmanager
 def tenant_scope(tenant):
     previous = _current.get()
+    previous_actor = _platform_actor.get()
     try:
         with transaction.atomic():
             activate(tenant)
             yield tenant
     finally:
-        activate(previous)
+        activate(previous, platform_actor_id=previous_actor)
 
 
 class TenantManager(models.Manager):

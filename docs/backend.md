@@ -10,7 +10,7 @@ O backend nasce multi-tenant: cada barbearia é um `Tenant`. A implementação u
 
 Esse modelo permite provisionar barbearias sem executar um conjunto de migrações por unidade, mantendo transações e relatórios locais simples. O custo é compartilhar capacidade e exigir disciplina de escopo. Banco dedicado por tenant permanece uma opção futura para contratos que exijam isolamento físico, restauração individual ou capacidade dedicada; não está implementado.
 
-A identidade é global; as permissões são locais. O proprietário de uma barbearia não é um administrador de plataforma. `is_superuser` não concede acesso HTTP a tenants sem vínculo. Não existe endpoint público para enumerar/provisionar todas as barbearias.
+A identidade é global; as permissões são locais. O proprietário de uma barbearia não é um administrador de plataforma. `is_superuser` e `is_staff` habilitam o cargo de **superadmin**, com login global separado e acesso delegado explícito a cada tenant. A API global exige esse cargo; não existe cadastro público de barbearias. Veja [superadmin](superadmin.md).
 
 ```mermaid
 flowchart LR
@@ -31,10 +31,12 @@ flowchart LR
 
 | Entidade | Escopo | Responsabilidade |
 | --- | --- | --- |
-| `User` | Global | Identidade/email único e senha Argon2; não tem papel global de barbearia |
+| `User` | Global | Identidade/email único e senha Argon2; superadmin global é separado dos papéis de membership |
 | `Tenant` | Diretório global restrito ao servidor | Nome, slug, fuso IANA, atividade, número WhatsApp e referência aos segredos |
 | `Membership` | Tenant | Usuário + barbearia + papel admin/employee + atividade; um vínculo por usuário/unidade |
 | `AccessToken` | Localizador global por hash aleatório | Sessão vinculada a usuário, tenant e membership coerentes por FK composta |
+| `PlatformSession`, `PlatformTenantAccess` | Global, controle privilegiado | Sessão global de superadmin e delegações temporárias vinculadas a um tenant; não removem RLS |
+| `PlatformAuditEvent` | Global, somente superadmin | Ator real, ações globais e mutações delegadas; runtime sem UPDATE/DELETE |
 | `LoginWindow` | Global, somente chaves opacas | Contenção de tentativas por identidade/IP, inclusive entre tenants |
 | `Invitation` | Tenant | Convite de uso único com hash, papel definido pelo admin e validade |
 | `Professional` | Tenant | Perfil profissional ligado ao membership local |
@@ -114,7 +116,7 @@ Mensagens de texto são limitadas à janela de atendimento, com corte conservado
 2. DBA/migrador instala `btree_gist` e migrações. Runtime não é proprietário, não tem SUPERUSER, BYPASSRLS, CREATEDB, CREATEROLE ou DDL. `grant_runtime` concede uso das tabelas/sequences a um papel já criado e remove UPDATE/DELETE da auditoria. O Compose separa automaticamente esses papéis no primeiro volume local.
 3. Produção usa `DJANGO_DEBUG=false`, hosts reais, CORS HTTPS e PostgreSQL `verify-full`. `TRUST_HTTPS_PROXY=true` somente quando um proxy confiável sobrescreve `X-Forwarded-Proto` e acesso direto ao backend é bloqueado. Configurar limite de corpo, conexões, taxa e tempos na borda.
 4. Executar migrações como etapa única de release e depois `python manage.py check --deploy --fail-level WARNING` **com a credencial runtime**. A API também rejeita execução com papel/políticas inadequados em produção. `/health/` é liveness; monitorar banco, Redis e outbox separadamente.
-5. `provision_tenant` é somente operacional. Uma conta de plataforma não pode entrar em tenants por padrão; conceder vínculo explícito. Não há painel HTTP de superadmin nem cadastro público de barbearias.
+5. `provision_tenant` é somente operacional. Superadmin não usa seu token global nos endpoints de tenant; solicitar delegação temporária com motivo, sem atribuir vínculo fictício. A API `/api/v1/platform/` permite administração por superadmin, com sessão separada, auditoria global e delegação temporária para dados de uma unidade. Não há cadastro público de barbearias nem painel Flutter conectado.
 6. Iniciar Gunicorn e worker supervisionado. Monitorar 401/403/429/5xx, falhas por tenant, idade da outbox e `failed_at`. Logs não devem registrar Bearer, senhas, telefone ou corpo de mensagens. Rever também os logs do proxy/provedor.
 7. Rodar `cleanup_private_data` diariamente: sessões expiradas, buckets de login antigos, conversas após um dia, convites expirados após sete dias, IDs recebidos após 14 dias; apagar conteúdo/destinatário de outboxes concluídas/falhas após sete dias. Reservas e auditoria permanecem. A barreira de idade do webhook continua impedindo replay após expirar a deduplicação.
 8. Definir retenção, base legal, consentimento e atendimento LGPD **por tenant**. Não há deleção irrestrita de históricos via API. Exportação/anonimização exige processo autenticado e política aprovada; backups devem respeitar o ciclo de retenção.
@@ -148,3 +150,6 @@ Cinco próximos ganhos de qualidade com esforço contido: executar checks com pa
 3. Substituir `Schedule` por HTTP. Não enviar `tenant_id`: ele vem da sessão. Reutilizar UUID por intenção após timeout; recarregar disponibilidade em 409 e limpar sessão em 401.
 4. Usar snapshots e fuso retornados pela API, sem tomar listas fixas/papel local como autoridade. Recarregar agenda ao retomar o app e após mutações. WebSocket não está implementado.
 5. Testar troca de unidade com novo login, papéis distintos, logout/revogação e rejeição de objetos da unidade anterior. Esta entrega mantém o protótipo Flutter sem alterações de fluxo.
+
+
+A administração global é detalhada em [Superadmin](superadmin.md). A delegação não ativa BYPASSRLS: o contexto verificado continua limitado a um tenant; autor global é registrado separadamente do membership local.

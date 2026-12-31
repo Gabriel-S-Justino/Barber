@@ -135,3 +135,6 @@ LOGGING = {
 }
 
 SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+
+PLATFORM_TOKEN_TTL = timedelta(hours=1)
+PLATFORM_ACCESS_TTL = timedelta(minutes=15)

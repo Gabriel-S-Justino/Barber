@@ -34,7 +34,11 @@ class Command(BaseCommand):
                         sql.Identifier(table), who
                     )
                 )
-            cursor.execute(sql.SQL("REVOKE UPDATE, DELETE ON core_auditevent FROM {}").format(who))
+            cursor.execute(
+                sql.SQL(
+                    "REVOKE UPDATE, DELETE ON core_auditevent, core_platformauditevent FROM {}"
+                ).format(who)
+            )
             cursor.execute(
                 sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {}").format(who)
             )

@@ -20,7 +20,12 @@ def digest(value):
 
 class BearerAuthentication(BaseAuthentication):
     def authenticate(self, request):
-        parts = get_authorization_header(request).split()
+        header = get_authorization_header(request)
+        if header.lower().startswith(b"bearer support_"):
+            from .platform_auth import authenticate_tenant_access
+
+            return authenticate_tenant_access(header)
+        parts = header.split()
         if not parts:
             return None
         if len(parts) != 2 or parts[0].lower() != b"bearer" or len(parts[1]) > 128:

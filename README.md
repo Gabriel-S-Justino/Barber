@@ -7,6 +7,7 @@ Aplicação de gestão de barbearias, com agenda interna e atendimento do client
 [`backend/`](backend/README.md) contém a API Python/Django REST com PostgreSQL:
 
 - Multi-tenancy desde o modelo: barbearias isoladas por contexto obrigatório, Row-Level Security e FKs compostas.
+- Superadmin global para unidades, usuários e auditoria, com delegação temporária auditada; [documentação](docs/superadmin.md).
 - Identidade global e vínculos por barbearia: a mesma pessoa pode ter papéis diferentes em cada unidade.
 - Login com tokens revogáveis, senha Argon2, proteção contra tentativas excessivas, convites e autorização no servidor.
 - Serviços, profissionais, habilitações, expediente, pausas, bloqueios, clientes, reservas e relatórios locais.

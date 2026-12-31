@@ -24,9 +24,13 @@ curl http://localhost:9000/health/
 
 A API local fica em `http://localhost:9000/api/v1/`. PostgreSQL e Redis não publicam portas. A API usa um papel **sem SUPERUSER/BYPASSRLS/DDL**, distinto do migrador, e roda como usuário Linux sem privilégios, com filesystem somente leitura. O serviço `migrate` instala o schema, RLS e grants antes da API.
 
-Para outra unidade, execute `provision_tenant` com outro slug. Se o email já existir, o operador reutiliza a identidade sem alterar a senha. O comando `createsuperuser` cria somente uma identidade de plataforma; não concede acesso HTTP a nenhuma barbearia sem um vínculo explícito.
+Para outra unidade, execute `provision_tenant` com outro slug. Se o email já existir, o operador reutiliza a identidade sem alterar a senha. O comando `createsuperuser` cria um **superadmin global**. Seu login e gerenciamento usam `/api/v1/platform/`; acesso aos dados de uma unidade exige delegação temporária explícita. Não use esse comando para donos comuns de barbearia. Veja [superadmin](../docs/superadmin.md).
 
 O Compose é para desenvolvimento isolado e usa banco sem TLS. Produção exige PostgreSQL `verify-full`, Redis `rediss://`, TLS de entrada e `DJANGO_DEBUG=false`. Veja o [guia de operação](../docs/backend.md#implantação).
+
+## Superadmin da plataforma
+
+O superadmin gerencia unidades, usuários e auditoria global; pode acessar uma unidade mediante motivo e token delegado de até 15 minutos. A sessão global dura uma hora e é separada das sessões de tenant. [Criação, endpoints e segurança](../docs/superadmin.md). Instale as novas migrações e reaplique `grant_runtime` no release.
 
 ## Login e seleção de barbearia
 

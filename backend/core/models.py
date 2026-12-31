@@ -11,7 +11,7 @@ from django.db import models
 from django.db.models import F, Func, Q
 from django.db.models.functions import Lower
 
-from .tenancy import TenantModel
+from .tenancy import TenantModel, platform_delegated
 
 
 class UserManager(BaseUserManager):
@@ -41,7 +41,13 @@ class User(AbstractUser):
         ]
 
     @property
+    def platform_role(self):
+        return "superadmin" if self.is_superuser and self.is_staff else None
+
+    @property
     def membership(self):
+        if platform_delegated(self):
+            return None
         from rest_framework.exceptions import AuthenticationFailed
 
         try:
@@ -51,11 +57,12 @@ class User(AbstractUser):
 
     @property
     def role(self):
-        return self.membership.role
+        return "admin" if platform_delegated(self) else self.membership.role
 
     @property
     def professional(self):
-        return self.membership.professional
+        member = self.membership
+        return member.professional if member else None
 
 
 def validate_time_zone(value):
@@ -382,3 +389,35 @@ class Outbox(TenantModel):
         constraints = [
             models.UniqueConstraint(fields=["tenant", "dedup_key"], name="unique_tenant_outbox")
         ]
+
+
+class PlatformSession(models.Model):
+    """Separate credential for the control plane; never valid on tenant endpoints."""
+
+    digest = models.CharField(max_length=64, primary_key=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    session_hash = models.CharField(max_length=64)
+    expires_at = models.DateTimeField(db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class PlatformTenantAccess(models.Model):
+    """Explicit, short-lived access to exactly one tenant, bound to a live platform session."""
+
+    digest = models.CharField(max_length=64, primary_key=True)
+    session = models.ForeignKey(PlatformSession, on_delete=models.CASCADE)
+    tenant = models.ForeignKey(Tenant, on_delete=models.PROTECT)
+    expires_at = models.DateTimeField(db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class PlatformAuditEvent(models.Model):
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    tenant = models.ForeignKey(Tenant, on_delete=models.PROTECT, null=True)
+    action = models.CharField(max_length=80)
+    object_id = models.CharField(max_length=80)
+    changes = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]

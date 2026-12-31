@@ -50,10 +50,12 @@ class MembershipSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     membership = MembershipSerializer(read_only=True)
+    platform_role = serializers.CharField(read_only=True, allow_null=True)
+    access_role = serializers.CharField(source="role", read_only=True)
 
     class Meta:
         model = User
-        fields = ["id", "email", "membership"]
+        fields = ["id", "email", "membership", "platform_role", "access_role"]
 
 
 class LoginSerializer(StrictSerializer):

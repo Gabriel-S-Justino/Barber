@@ -16,14 +16,24 @@ from .models import (
     CalendarEntry,
     IdempotencyRecord,
     Outbox,
+    PlatformAuditEvent,
     Professional,
     Service,
     WorkingHour,
 )
-from .tenancy import current_tenant
+from .tenancy import current_tenant, platform_delegated
 
 
 def audit(actor, action, obj, **changes):
+    if actor and platform_delegated(actor):
+        PlatformAuditEvent.objects.create(
+            actor=actor,
+            tenant=current_tenant(),
+            action="tenant." + action,
+            object_id=str(obj.pk),
+            changes=changes,
+        )
+        changes = {**changes, "platform_actor_id": actor.pk}
     AuditEvent.objects.create(
         actor=actor.membership if actor else None,
         action=action,

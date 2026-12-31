@@ -10,6 +10,8 @@ from core.models import (
     Invitation,
     LoginWindow,
     Outbox,
+    PlatformSession,
+    PlatformTenantAccess,
     Tenant,
 )
 from core.tenancy import tenant_scope
@@ -21,6 +23,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         now = timezone.now()
         AccessToken.objects.filter(expires_at__lt=now).delete()
+        PlatformSession.objects.filter(expires_at__lt=now).delete()
+        PlatformTenantAccess.objects.filter(expires_at__lt=now).delete()
         LoginWindow.objects.filter(started_at__lt=now - timedelta(days=1)).delete()
         for tenant in Tenant.objects.all().iterator():
             with tenant_scope(tenant):
